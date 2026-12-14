@@ -108,7 +108,7 @@ export const THIRD_PARTY: readonly ThirdPartyComponent[] = [
   {
     name: "AWS SDK for JavaScript v3 (S3)",
     packages: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
-    version: "3.1187.0",
+    version: "3.1189.0",
     license: "Apache-2.0",
     url: "https://github.com/aws/aws-sdk-js-v3",
   },

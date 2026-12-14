@@ -19,8 +19,8 @@
     "benchmark:bulk": "node --expose-gc ./node_modules/vitest/vitest.mjs run test/benchmark --config vitest.benchmark.config.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1187.0",
-    "@aws-sdk/s3-request-presigner": "3.1187.0",
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
     "@opencvjs/web": "5.0.0-release.2",
     "@print-cess/crypto": "workspace:*",
     "@print-cess/i18n": "workspace:*",
@@ -44,14 +44,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0",
     "@print-cess/test-fixtures": "workspace:*",
     "@types/pg": "8.23.1",
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
-    "jsdom": "31.0.1",
+    "jsdom": "31.1.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
