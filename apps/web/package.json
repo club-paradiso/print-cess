@@ -19,8 +19,8 @@
     "benchmark:bulk": "node --expose-gc ./node_modules/vitest/vitest.mjs run test/benchmark --config vitest.benchmark.config.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1187.0",
-    "@aws-sdk/s3-request-presigner": "3.1187.0",
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
     "@opencvjs/web": "5.0.0-release.2",
     "@print-cess/crypto": "workspace:*",
     "@print-cess/i18n": "workspace:*",
