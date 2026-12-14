@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     # Version-pinned browser image supplies WebKit system libraries: no apt mirror.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
       options: --ipc=host
     timeout-minutes: 35
     env:
@@ -92,7 +92,7 @@ jobs:
         run: pnpm build
 
       # The container already includes OS libraries; install only the exact
-      # browser binaries required by the workspace lockfile (Playwright 1.65.0).
+      # browser binaries required by the workspace lockfile (Playwright 1.66.0).
       - name: Install Playwright browsers
         timeout-minutes: 8
         run: pnpm --filter @print-cess/web exec playwright install chromium webkit
