@@ -40,16 +40,22 @@ export function buildContentSecurityPolicy(
   isDevelopment: boolean,
   environment: NodeJS.ProcessEnv = process.env,
   isScannerRoute = false,
+  isVisableRoute = false,
 ): string {
   const connectSources = ["'self'", ...blobConnectOrigins(environment), ...OCR_ASSET_ORIGINS].join(
     " ",
   );
   const allowScannerRuntime = isDevelopment || isScannerRoute;
   const scriptEvaluation = ` 'wasm-unsafe-eval'${allowScannerRuntime ? " 'unsafe-eval'" : ""}`;
+  const ancestors = isVisableRoute
+    ? "https://visable-mu.vercel.app"
+    : isScannerRoute
+      ? "'self'"
+      : "'none'";
   return [
     "default-src 'self'",
     "base-uri 'none'",
-    isScannerRoute ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
+    `frame-ancestors ${ancestors}`,
     "form-action 'self'",
     "object-src 'none'",
     "font-src 'self'",
@@ -85,6 +91,7 @@ export function proxy(request: NextRequest) {
     process.env.NODE_ENV === "development",
     process.env,
     request.nextUrl.pathname === "/scan",
+    /^\/visable\/[A-Za-z0-9_-]{22}$/.test(request.nextUrl.pathname),
   );
   const requestHeaders = new Headers(request.headers);
 

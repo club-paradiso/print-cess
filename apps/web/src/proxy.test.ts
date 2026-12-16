@@ -39,6 +39,22 @@ describe("Content Security Policy", () => {
     expect(ordinary).toContain("style-src 'self' 'nonce-test-nonce'");
   });
 
+  it("allows only the Visable origin to embed a dedicated print session route", () => {
+    const validPath = "/visable/" + "A".repeat(22);
+    const forPath = (path: string) =>
+      proxy(new NextRequest("https://print-cess.test" + path))
+        .headers.get("Content-Security-Policy")!
+        .split("; ")
+        .find((directive) => directive.startsWith("frame-ancestors "));
+    expect(forPath(validPath)).toBe("frame-ancestors https://visable-mu.vercel.app");
+    for (const path of ["/visable/invalid", validPath + "/other", "/s/" + "A".repeat(22)]) {
+      expect(forPath(path)).toBe("frame-ancestors 'none'");
+    }
+    const policy = buildContentSecurityPolicy("test-nonce", false, env(), false, true);
+    expect(policy).not.toContain(" 'unsafe-eval'");
+    expect(policy).toContain("style-src 'self' 'nonce-test-nonce'");
+  });
+
   it("allows only the pinned OCR asset origins required for local recognition", () => {
     const policy = buildContentSecurityPolicy("test-nonce", false, env());
 
