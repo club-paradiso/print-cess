@@ -34,7 +34,20 @@ const config: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", headers: securityHeaders.filter((h) => h.key !== "X-Frame-Options") },
+      {
+        source: "/((?!visable/[A-Za-z0-9_-]{22}$).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
+        source: "/visable/:sessionId",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors https://visable-mu.vercel.app",
+          },
+        ],
+      },
       {
         source: "/hancom-rhwp/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
