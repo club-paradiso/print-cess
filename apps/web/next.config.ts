@@ -42,7 +42,10 @@ const config: NextConfig = {
       {
         source: "/visable/:sessionId",
         headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors https://visable-mu.vercel.app" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors https://visable-mu.vercel.app",
+          },
         ],
       },
       {
