@@ -42,8 +42,8 @@ describe("Content Security Policy", () => {
   it("allows only the Visable origin to embed a dedicated print session route", () => {
     const validPath = "/visable/" + "A".repeat(22);
     const forPath = (path: string) =>
-      proxy(new NextRequest("https://print-cess.test" + path)).headers
-        .get("Content-Security-Policy")!
+      proxy(new NextRequest("https://print-cess.test" + path))
+        .headers.get("Content-Security-Policy")!
         .split("; ")
         .find((directive) => directive.startsWith("frame-ancestors "));
     expect(forPath(validPath)).toBe("frame-ancestors https://visable-mu.vercel.app");
