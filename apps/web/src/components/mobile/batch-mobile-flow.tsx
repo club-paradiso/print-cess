@@ -434,8 +434,8 @@ export function BatchMobileFlow({
       const data = event.data;
       if (data?.kind !== "visable.pdf.v1" || data.sessionId !== sessionId) return;
       const file = data.file;
-      if (!(file instanceof File) || file.type !== "application/pdf" ||
-          file.size < 5 || file.size > 25000000) return;
+      if (!(file instanceof File) || file.type !== "application/pdf") return;
+      if (file.size < 5 || file.size > 25000000) return;
       received.current = true;
       window.parent.postMessage({ kind: "print.accepted.v1", sessionId }, origin);
       void chooseFiles([file]);
