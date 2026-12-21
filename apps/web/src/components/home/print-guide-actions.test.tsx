@@ -21,11 +21,10 @@ describe("consolidated print guide", () => {
 
   it("only permits the configured public session origin when it is an origin", () => {
     vi.stubEnv("PUBLIC_BASE_URL", "https://print.example");
-    const entry = PrintGuideActions({ locale: "en" }).props.children[0];
+    const entry = PrintGuideActions({ locale: "en" }).props.children;
     expect(entry.props.sessionOrigin).toBe("https://print.example");
     vi.stubEnv("PUBLIC_BASE_URL", "https://print.example/not-an-origin");
-    expect(
-      PrintGuideActions({ locale: "en" }).props.children[0].props.sessionOrigin,
-    ).toBeUndefined();
+    const invalid = PrintGuideActions({ locale: "en" }).props.children;
+    expect(invalid.props.sessionOrigin).toBeUndefined();
   });
 });

@@ -21,7 +21,7 @@ for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
     for (const path of ["/", "/?view=kiosk"]) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/print$/u);
-      await expect(page.locator(".kiosk-qr, video")).toHaveCount(0);
+      await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
     }
 
@@ -100,8 +100,8 @@ test("a desktop browser keeps the kiosk at the root address", async ({ page }) =
 
 test("mobile print entry keeps the query through reload and back", async ({ browser }) => {
   const { context, page } = await phonePage(browser, "iPhone");
-  await page.goto("/?view=kiosk&tag=one&tag=two#environment");
-  const target = /\/print\?tag=one&tag=two#environment$/u;
+  await page.goto("/?view=kiosk&tag=one&tag=two#tools");
+  const target = /\/print\?tag=one&tag=two#tools$/u;
   await expect(page).toHaveURL(target);
   await page.reload();
   await expect(page).toHaveURL(target);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Printer, QrCode, X } from "lucide-react";
 
 import { Beacon } from "@print-cess/ui";
@@ -35,9 +35,11 @@ type ScanState = "starting" | "scanning" | "denied" | "unsupported";
 const INVALID_NOTICE_MS = 4000;
 
 export function PrintEntryActions({
+  children,
   labels,
   sessionOrigin,
 }: {
+  children?: ReactNode;
   labels: PrintEntryLabels;
   sessionOrigin?: string | undefined;
 }) {
@@ -140,13 +142,6 @@ export function PrintEntryActions({
           <QrCode aria-hidden="true" />
           {labels.scanCta}
         </button>
-        <button
-          type="button"
-          className="pc-button pc-button--secondary print-entry__lost"
-          onClick={() => open("lost")}
-        >
-          {labels.lostCta}
-        </button>
       </div>
 
       <dialog
@@ -202,6 +197,7 @@ export function PrintEntryActions({
             {labels.scanCta}
           </button>
           <p className="print-sheet__hint">{labels.lostHint}</p>
+          {children}
         </div>
       </dialog>
 
@@ -238,15 +234,13 @@ export function PrintEntryActions({
           >
             {notice}
           </p>
-          {scanState === "denied" || scanState === "unsupported" ? (
-            <button
-              type="button"
-              className="pc-button pc-button--secondary print-sheet__cta"
-              onClick={() => open("lost")}
-            >
-              {labels.lostCta}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="pc-button pc-button--secondary print-sheet__cta"
+            onClick={() => open("lost")}
+          >
+            {labels.lostCta}
+          </button>
         </div>
       </dialog>
     </>

@@ -35,7 +35,8 @@ test("@viewport the retired start route opens the consolidated guide", async ({ 
   await page.goto("/start");
   await expect(page).toHaveURL(/\/print$/u);
   await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "I can't find the screen" })).toBeVisible();
+  await expect(page.getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("link")).toHaveCount(3);
   await expect(page.locator('a[href="/start"]')).toHaveCount(0);
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
@@ -45,6 +46,7 @@ test("@viewport the rescue sheet shows the three things to find and keeps the sc
   page,
 }) => {
   await page.goto("/print");
+  await page.getByRole("button", { name: "Scan QR code" }).click();
   await page.getByRole("button", { name: "I can't find the screen" }).click();
 
   const sheet = page.getByRole("dialog", { name: "Finding the screen" });

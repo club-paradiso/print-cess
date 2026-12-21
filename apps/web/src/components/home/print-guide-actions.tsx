@@ -1,6 +1,8 @@
+import Link from "next/link";
+
 import { isRightToLeft, translate, type SupportedLocale } from "@print-cess/i18n";
 import { sessionOriginFrom } from "@/lib/print-qr";
-import { HomeLanguagePicker } from "./home-language-picker";
+import { EnvironmentStatus } from "./environment-status";
 import { PrintEntryActions, type PrintEntryLabels } from "./print-entry-actions";
 
 export function PrintGuideActions({ locale }: { locale: SupportedLocale }) {
@@ -26,14 +28,21 @@ export function PrintGuideActions({ locale }: { locale: SupportedLocale }) {
       <PrintEntryActions
         labels={labels}
         sessionOrigin={sessionOriginFrom(process.env.PUBLIC_BASE_URL)}
-      />
-      <HomeLanguagePicker locale={locale} />
-      {locale !== "ko" ? (
-        <p className="print-guide-actions__translation">
-          {text("homePrintLead")} {text("homePrintLead2")} {text("homePrintStepPickBody")}{" "}
-          {text("homePrintStepCollectBody")}
-        </p>
-      ) : null}
+      >
+        {locale !== "ko" ? (
+          <p className="print-guide-actions__translation">
+            {text("homePrintLead")} {text("homePrintLead2")} {text("homePrintStepPickBody")}{" "}
+            {text("homePrintStepCollectBody")}
+          </p>
+        ) : null}
+        <EnvironmentStatus locale={locale} />
+        <footer className="print-policies" lang="ko" dir="ltr">
+          <Link href="/legal/privacy">개인정보 처리방침</Link>
+          <Link href="/legal/terms">이용약관</Link>
+          <Link href="/legal/security">보안 정책</Link>
+          <Link href="/legal/licenses">라이선스·오픈소스 고지</Link>
+        </footer>
+      </PrintEntryActions>
     </div>
   );
 }

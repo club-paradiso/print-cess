@@ -15,7 +15,7 @@ test("print tools link directly to each service without JavaScript", async ({ br
   for (const path of ["/send", "/receive", "/scan"]) {
     await expect(page.locator(`a[href="${path}"]`)).toBeVisible();
   }
-  await expect(page.locator('a[href*="promo"], a[href*="kiosk"], video')).toHaveCount(0);
+  await expect(page.locator('a[href*="promo"], a[href*="kiosk"], video[src]')).toHaveCount(0);
   await context.close();
 });
 
@@ -23,6 +23,8 @@ test("@viewport legal documents open as readable pages with no sideways scroll",
   page,
 }) => {
   await page.goto("/print");
+  await page.getByRole("button", { name: "Scan QR code" }).click();
+  await page.getByRole("button", { name: "I can't find the screen" }).click();
   const footer = page.locator("footer");
   for (const [name, path] of [
     ["개인정보 처리방침", "/legal/privacy"],

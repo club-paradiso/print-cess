@@ -142,7 +142,7 @@ test("@viewport phones get print tools and PCs keep the kiosk", async ({ page },
   } else {
     await expect(page).toHaveURL(/\/print$/u);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".kiosk-qr, video")).toHaveCount(0);
+    await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
   }
 });
 

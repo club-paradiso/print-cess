@@ -11,9 +11,9 @@ Two directions are supported:
 1. Phone to work computer: create a transfer on `/send` from the phone, then enter the four digits and shape it shows on `/receive` from the managed computer, or paste the transfer link there. Neither needs a camera.
 2. Work computer to phone: create a transfer on `/send` from the managed computer, then open it on the phone by QR code, the four digits and shape, or the transfer link.
 
-The kiosk at `/` and the print tools at `/print` expose Share and Scan; the optional environment diagnostics at `/print#environment` are available for any device.
+The kiosk at `/` and the print tools at `/print` expose Share and Scan; the optional environment diagnostics in the QR scanner help dialog are available for any device.
 
-The home page provides an optional environment check before the user starts. The required capabilities are:
+Open `/print`, choose Scan QR code, then choose the screen-finding help button for the optional environment check. The required capabilities are:
 
 - HTTPS secure context;
 - standards-compliant Web Crypto;
@@ -70,7 +70,7 @@ A green application CI build is not proof that a specific managed image is usabl
 
 Minimum acceptance evidence should include:
 
-- `/` loads over HTTPS, the environment check opens at `/print#environment`, and legacy `/workstation` and `/start` bookmarks redirect without loops;
+- `/` loads over HTTPS, the environment check opens in the QR scanner help dialog, and legacy `/workstation` and `/start` bookmarks redirect without loops;
 - the readiness panel reports HTTPS, Web Crypto, File API support, and a reachable Print-cess server;
 - the browser's network log shows part uploads and downloads going to `/relay/blob/...` on the Print-cess origin, with no request to the storage host;
 - a synthetic non-sensitive file can be sent from phone to workstation;

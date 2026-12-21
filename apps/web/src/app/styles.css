@@ -115,30 +115,16 @@ p {
   color: var(--pc-text-secondary);
   font-size: 14px;
 }
-.print-guide-actions {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 28px;
-}
 .print-entry__actions {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
 }
 .print-guide-actions__translation {
   margin: 0;
   color: var(--pc-text-secondary);
   line-height: 1.55;
 }
-.print-guide-actions .home-language-picker {
-  justify-self: start;
-  margin: 0;
-}
-@media (min-width: 560px) {
-  .print-entry__actions {
-    grid-template-columns: repeat(2, minmax(0, max-content));
-  }
-}
-
 /* --- Phone header ---------------------------------------------------------
    The wordmark and the help control share one row only while both fit. "Need
    help?" is far longer in some of the thirteen languages, and the service name
