@@ -133,22 +133,16 @@ test("shows the two-minute QR renewal window", async ({ page }) => {
   );
 });
 
-test("@viewport phone root lands on /promo while desktop keeps the kiosk", async ({
-  page,
-}, testInfo) => {
+test("@viewport phones get print tools and PCs keep the kiosk", async ({ page }, testInfo) => {
   await page.goto("/");
 
   if (testInfo.project.name === "chromium") {
     await expect(page.locator(".kiosk-qr")).toBeVisible();
     await expect(page).toHaveURL(/\/$/u);
   } else {
-    await expect(page).toHaveURL(/\/promo$/u);
+    await expect(page).toHaveURL(/\/print$/u);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // The endorsement keeps its own contrast on the paper background.
-    const footerLogo = page.locator("footer .pc-club-paradiso");
-    await expect(footerLogo).toBeVisible();
-    await expect(footerLogo).toHaveCSS("color", "rgb(168, 43, 45)");
-    await expect(footerLogo).toHaveCSS("opacity", "1");
+    await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
   }
 });
 

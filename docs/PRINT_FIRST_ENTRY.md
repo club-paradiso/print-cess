@@ -149,7 +149,7 @@ line of text after it, no FAQ and no accordions.
 
 ## Kiosk display
 
-**Current entry structure (2026-12-21):** `/` is the shared kiosk for desktop visitors; phones and tablets are redirected to `/promo` unless explicitly opted into the kiosk. The standalone `/start` page has been retired. Its QR scanner, language picker, and screen-finding help are part of `/promo#how`; diagnostics are at `/promo#environment`. Old `/start` bookmarks redirect to `/promo#how`. The paragraphs below describe the earlier rollout.
+**Current entry structure (2026-12-21)** Desktop visitors use `/` as the shared kiosk. Mobile visitors opening `/` or `/?view=kiosk` get the QR scanner and file tools at `/print`. The `/promo` site is retired. Old `/start` bookmarks open `/print`. Diagnostics are in the QR scanner help dialog. The paragraphs below describe the earlier rollout.
 
 Since 2026-10-26 the root URL `/` is the visitor's home described in the sections above, and the
 former `/start` address redirects there (307, so it can be undone; the query string and any

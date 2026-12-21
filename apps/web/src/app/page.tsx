@@ -17,25 +17,20 @@ export default async function RootPage({
     view?: string | string[];
   }>;
 }) {
-  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/promo");
+  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/print");
   const { printing, sound, kiosk, view } = await searchParams;
   const locale = await requestKioskLocale();
   const requestHeaders = await headers();
-  // A station that was pinned, or a visitor who asked to see the big screen,
-  // stays here whatever the screen size.
-  const stay =
-    kiosk === "1" ||
-    view === "kiosk" ||
-    (kiosk !== "0" && hasKioskPin(requestHeaders.get("cookie")));
-  return (
-    <>
-      {stay ? null : <PhoneFallbackRedirect />}
-      <BatchKioskSimulator
-        automaticPrinting={printing === "auto"}
-        sound={sound !== "off"}
-        services
-        initialLocale={locale}
-      />
-    </>
+  const pinned = kiosk === "1" || (kiosk !== "0" && hasKioskPin(requestHeaders.get("cookie")));
+  const publicView = Array.isArray(view) ? view.includes("kiosk") : view === "kiosk";
+  const screen = (
+    <BatchKioskSimulator
+      automaticPrinting={printing === "auto"}
+      sound={sound !== "off"}
+      services
+      initialLocale={locale}
+    />
   );
+  if (pinned && !publicView) return screen;
+  return <PhoneFallbackRedirect>{screen}</PhoneFallbackRedirect>;
 }

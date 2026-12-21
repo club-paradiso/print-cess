@@ -164,17 +164,17 @@ describe("phones at the kiosk address", () => {
 
   afterEach(() => vi.unstubAllEnvs());
 
-  it("redirects a phone from / to the promotional landing", () => {
+  it("redirects a phone from / to the print tools", () => {
     const response = proxy(request("/", IPHONE));
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://print-cess.test/promo");
+    expect(response.headers.get("location")).toBe("https://print-cess.test/print");
   });
 
   it("redirects Android tablets and iPads from / before rendering", () => {
     for (const agent of [ANDROID_TABLET, IPAD]) {
       const response = proxy(request("/", agent));
       expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe("https://print-cess.test/promo");
+      expect(response.headers.get("location")).toBe("https://print-cess.test/print");
     }
   });
 
@@ -182,6 +182,7 @@ describe("phones at the kiosk address", () => {
     expect(proxy(request("/", WINDOWS)).headers.get("location")).toBeNull();
     expect(proxy(request("/", IPHONE, "pc_kiosk=1")).headers.get("location")).toBeNull();
     for (const path of [
+      "/print",
       "/promo",
       "/start",
       "/send",
@@ -192,16 +193,23 @@ describe("phones at the kiosk address", () => {
     ]) {
       expect(proxy(request(path, ANDROID_TABLET)).headers.get("location")).toBeNull();
     }
-    expect(proxy(request("/?view=kiosk", IPHONE)).headers.get("location")).toBeNull();
-    expect(proxy(request("/?view=kiosk", IPAD)).headers.get("location")).toBeNull();
+    expect(proxy(request("/?view=kiosk", WINDOWS)).headers.get("location")).toBeNull();
   });
 
-  it("preserves repeated and encoded query parameters when redirecting to the promo", () => {
+  it("removes the kiosk query on handhelds without losing unrelated parameters", () => {
+    for (const agent of [IPHONE, ANDROID_TABLET, IPAD]) {
+      const response = proxy(request("/?view=kiosk&tag=a&tag=b", agent));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://print-cess.test/print?tag=a&tag=b");
+    }
+  });
+
+  it("preserves repeated and encoded query parameters when redirecting to the print tools", () => {
     const response = proxy(
       request("/?utm_source=qr&tag=one&tag=two&term=%ED%94%84%EB%A6%B0%ED%84%B0", IPHONE),
     );
     expect(response.headers.get("location")).toBe(
-      "https://print-cess.test/promo?utm_source=qr&tag=one&tag=two&term=%ED%94%84%EB%A6%B0%ED%84%B0",
+      "https://print-cess.test/print?utm_source=qr&tag=one&tag=two&term=%ED%94%84%EB%A6%B0%ED%84%B0",
     );
   });
 
@@ -211,11 +219,11 @@ describe("phones at the kiosk address", () => {
     expect(cookie.toLowerCase()).toContain("httponly");
   });
 
-  it("keeps the mobile promotional entry even when the browser kiosk is disabled", () => {
+  it("keeps the mobile print entry even when the browser kiosk is disabled", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("ENABLE_BROWSER_KIOSK", "false");
     expect(proxy(request("/", IPHONE)).headers.get("location")).toBe(
-      "https://print-cess.test/promo",
+      "https://print-cess.test/print",
     );
   });
 });

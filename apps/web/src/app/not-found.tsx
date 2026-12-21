@@ -21,7 +21,7 @@ export default async function NotFound() {
         </StatusIcon>
         <h1>{text("notFoundTitle")}</h1>
         <p>{text("notFoundBody")}</p>
-        <Link className="pc-button pc-button--secondary" href="/promo">
+        <Link className="pc-button pc-button--secondary" href="/print">
           <ArrowLeft aria-hidden="true" /> {text("notFoundHome")}
         </Link>
       </section>

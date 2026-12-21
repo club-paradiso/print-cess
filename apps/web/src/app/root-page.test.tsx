@@ -21,15 +21,6 @@ import { PhoneFallbackRedirect } from "@/components/kiosk/phone-fallback-redirec
 
 import RootPage from "./page";
 
-function parts(page: unknown) {
-  const children = (page as ReactElement<{ children: unknown[] }>).props.children;
-  const list = (Array.isArray(children) ? children : [children]) as (ReactElement | null)[];
-  return {
-    kiosk: list.find((child) => child?.type === BatchKioskSimulator),
-    fallback: list.find((child) => child?.type === PhoneFallbackRedirect),
-  };
-}
-
 describe("root page", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -46,9 +37,10 @@ describe("root page", () => {
     });
 
     expect(redirect).not.toHaveBeenCalled();
-    const { kiosk, fallback } = parts(page);
-    expect(fallback).toBeDefined();
-    expect(kiosk?.props).toEqual({
+    expect(page.type).toBe(PhoneFallbackRedirect);
+    const kiosk = page.props.children as ReactElement;
+    expect(kiosk.type).toBe(BatchKioskSimulator);
+    expect(kiosk.props).toEqual({
       automaticPrinting: true,
       sound: false,
       services: true,
@@ -56,16 +48,14 @@ describe("root page", () => {
     });
   });
 
-  it("skips the phone check for a pinned station or a one-off big-screen view", async () => {
+  it("checks the public view but lets a pinned station start immediately", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("ENABLE_BROWSER_KIOSK", "true");
 
-    for (const query of [{ kiosk: "1" }, { view: "kiosk" }]) {
-      const page = await RootPage({ searchParams: Promise.resolve(query) });
-      const { kiosk, fallback } = parts(page);
-      expect(kiosk).toBeDefined();
-      expect(fallback).toBeUndefined();
-    }
+    const station = await RootPage({ searchParams: Promise.resolve({ kiosk: "1" }) });
+    expect(station.type).toBe(BatchKioskSimulator);
+    const publicView = await RootPage({ searchParams: Promise.resolve({ view: "kiosk" }) });
+    expect(publicView.type).toBe(PhoneFallbackRedirect);
   });
 
   it("sends visitors to the guide when the browser kiosk is switched off", async () => {
@@ -75,6 +65,6 @@ describe("root page", () => {
 
     await RootPage({ searchParams: Promise.resolve({}) });
 
-    expect(redirect).toHaveBeenCalledWith("/promo");
+    expect(redirect).toHaveBeenCalledWith("/print");
   });
 });

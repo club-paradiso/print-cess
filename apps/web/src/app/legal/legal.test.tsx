@@ -152,7 +152,7 @@ describe("licence notices", () => {
       ["public/licenses/LICENSE.txt", join(root, "LICENSE")],
       ["public/licenses/NOTICE.txt", join(root, "NOTICE")],
       ["public/licenses/heic-to-LGPL-3.0.txt", join(web, "node_modules/heic-to/LICENSE")],
-      ["public/licenses/pretendard-OFL-1.1.txt", join(web, "public/promo/fonts/LICENSE.txt")],
+      ["public/licenses/pretendard-OFL-1.1.txt", join(web, "public/fonts/LICENSE.txt")],
     ];
     for (const [served, source] of pairs) {
       expect(readFileSync(join(web, served)).equals(readFileSync(source)), served).toBe(true);

@@ -24,8 +24,8 @@ libvips, through sharp (LGPL-3.0-or-later)
 
 Pretendard Variable 1.3.9 (SIL Open Font License 1.1)
   https://github.com/orioncactus/pretendard
-  Self-hosted for /promo and /legal. The licence ships beside the fonts in
-  apps/web/public/promo/fonts/LICENSE.txt.
+  Self-hosted for the kiosk, phone and legal pages. The licence ships beside the fonts in
+  apps/web/public/fonts/LICENSE.txt.
 
 Pathway Extreme (SIL Open Font License 1.1)
   Self-hosted by next/font at build time for the logo lettering.
