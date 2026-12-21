@@ -143,7 +143,7 @@ test("@viewport phone root lands on /promo while desktop keeps the kiosk", async
     await expect(page).toHaveURL(/\/$/u);
   } else {
     await expect(page).toHaveURL(/\/promo$/u);
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // The endorsement keeps its own contrast on the paper background.
     const footerLogo = page.locator("footer .pc-club-paradiso");
     await expect(footerLogo).toBeVisible();
