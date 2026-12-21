@@ -48,7 +48,7 @@ describe("/promo copy", () => {
         "secondaryHref" in item ? item.secondaryHref : "",
       ]),
     ];
-    for (const route of routes.filter(Boolean)) {
+    for (const route of routes.filter((route) => route.startsWith("/"))) {
       expect(existsSync(join(process.cwd(), "src/app", route, "page.tsx")), route).toBe(true);
     }
   });

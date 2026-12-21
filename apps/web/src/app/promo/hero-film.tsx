@@ -129,47 +129,6 @@ export function HeroFilm({ children }: { children: ReactNode }) {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  // While only film sits under the header, the header turns clear and white.
-  // It turns solid again before the hero copy can slide underneath it.
-  useEffect(() => {
-    const element = section.current;
-    if (!element) return;
-    const root = document.documentElement;
-    const copy = element.querySelector<HTMLElement>("[data-hero-copy]");
-    let frame = 0;
-    // Phones keep the header solid: its second row of tabs must stay readable.
-    const wide = window.matchMedia("(min-width: 1000px)");
-    const update = () => {
-      frame = 0;
-      const header = 76;
-      // A hidden home view (another tab is open) has no box at all.
-      if (!wide.matches || element.getClientRects().length === 0) {
-        root.dataset.promoOverFilm = "";
-        return;
-      }
-      const stage = element.getBoundingClientRect();
-      const copyTop = copy?.getBoundingClientRect().top ?? stage.top;
-      root.dataset.promoOverFilm = stage.bottom > header && copyTop > header ? "true" : "";
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    // promo-tabs.tsx names the open view on <main>; switching views moves no scroll.
-    const views = new MutationObserver(schedule);
-    const main = document.getElementById("main");
-    if (main) views.observe(main, { attributes: true, attributeFilter: ["data-active-view"] });
-    return () => {
-      views.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) window.cancelAnimationFrame(frame);
-      delete root.dataset.promoOverFilm;
-    };
-  }, []);
-
   // Page-wide: the stylesheet drops its own animations too.
   useEffect(() => {
     document.documentElement.dataset.promoMotion = reducedMotion ? "reduced" : "";
@@ -278,7 +237,7 @@ export function HeroFilm({ children }: { children: ReactNode }) {
 
   return (
     <div ref={section} className={styles.heroStage} data-state={state}>
-      <div className={styles.film} aria-hidden="true">
+      <div className={`${styles.film} paper-fold`} aria-hidden="true">
         {SCENES.map((scene) => (
           <div key={scene} className={styles.scene} data-active={active === scene}>
             <Still scene={scene} eager={scene === "university"} />
@@ -296,13 +255,10 @@ export function HeroFilm({ children }: { children: ReactNode }) {
             />
           </div>
         ))}
-        <span className={styles.shade} />
       </div>
 
       <div className={styles.heroBody}>
-        <div className={styles.heroCopy} data-hero-copy>
-          {children}
-        </div>
+        <div className={styles.heroCopy}>{children}</div>
       </div>
 
       <p className={styles.credit}>

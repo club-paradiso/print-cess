@@ -6,52 +6,25 @@ import { ClubParadisoLogo } from "./club-paradiso-logo";
 export { ClubParadisoLogo };
 
 /**
- * The Print-cess mark: a printer whose incoming sheet has a crown's edge and
- * whose outgoing sheet carries a scan frame. It must read as a printer first;
- * the crown is the name's one wink and the frame is the QR hand-off.
- *
- * Geometry is shared with `apps/web/src/app/icon.svg` and
- * `docs/assets/print-cess-mark.svg`. Change all three together.
+ * A printer in one colour. The folded corner is repeated on the kiosk sheet.
+ * Geometry is shared with the web favicon and docs/assets/print-cess-mark.svg.
  */
 export function PrintcessMark({ className = "" }: { className?: string }) {
   return (
     <svg
       className={`pc-mark ${className}`.trim()}
       viewBox="0 0 64 64"
-      fill="none"
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <path className="pc-mark__jewel" d="M32 2.4 35.6 6 32 9.6 28.4 6Z" />
-      <path
-        className="pc-mark__crown"
-        d="M18 28V12.5l7 5.8 7-7 7 7 7-5.8V28Z"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <rect className="pc-mark__body" x="6" y="24.5" width="52" height="25" rx="7.5" />
-      <rect className="pc-mark__slot" x="15" y="24.5" width="34" height="3.5" rx="1.75" />
-      <rect className="pc-mark__slot" x="14" y="39.5" width="36" height="4" rx="2" />
-      <path
-        className="pc-mark__sheet"
-        d="M17 41.5h30V58a2.5 2.5 0 0 1-2.5 2.5h-25A2.5 2.5 0 0 1 17 58Z"
-      />
-      <path
-        className="pc-mark__code"
-        d="M22.5 49.5v-3h3M41.5 49.5v-3h-3M22.5 52.5v3h3M41.5 52.5v3h-3"
-      />
-      <path className="pc-mark__dot" d="M28.8 48.2h6.4v5.6h-6.4z" />
-      <circle className="pc-mark__status" cx="50.5" cy="31.5" r="2.7" />
+      <path d="M14 2H36V16H50V19H14Z M40 2L50 12H40Z" />
+      <path d="M8 23H56Q62 23 62 29V50H52V38H12V50H2V29Q2 23 8 23Z" />
+      <path d="M16 42H48V62H16Z M22 48V52H42V48Z" />
     </svg>
   );
 }
 
-/**
- * The lockup. "Print-" is set in ink and "cess" in the brand crimson, so the
- * name's two halves read the way the logo does; the accessible name is the
- * whole service name in one piece, never the split. "Club Paradiso" is the
- * club's own drawn wordmark, not set type.
- */
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <div
@@ -61,9 +34,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
     >
       <PrintcessMark />
       <span aria-hidden="true">
-        <strong>
-          Print-<span className="pc-wordmark__accent">cess</span>
-        </strong>{" "}
+        <strong>Print-cess</strong>{" "}
         <small>
           by <ClubParadisoLogo />
         </small>

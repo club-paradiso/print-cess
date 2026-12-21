@@ -7,6 +7,7 @@ import { isRightToLeft } from "@print-cess/i18n";
 
 import { requestLocale } from "@/lib/request-locale";
 
+import "./promo/pretendard.css";
 import "@print-cess/ui/styles.css";
 import "./styles.css";
 import "./kiosk.css";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f7",
+  themeColor: "#f6f6f2",
   colorScheme: "light",
 };
 

@@ -29,6 +29,9 @@ const config: NextConfig = {
     "@print-cess/protocol",
     "@print-cess/ui",
   ],
+  async redirects() {
+    return [{ source: "/start", destination: "/promo#how", permanent: false }];
+  },
   async rewrites() {
     return { beforeFiles: blobRelayRewrites(), afterFiles: [], fallback: [] };
   },

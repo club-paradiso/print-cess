@@ -3,11 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
-        <Color x:Key="InkColor">#FF13242C</Color>
-        <Color x:Key="MutedColor">#FF52656D</Color>
-        <Color x:Key="CanvasColor">#FFF1F5F3</Color>
+        <Color x:Key="InkColor">#FF191A18</Color>
+        <Color x:Key="MutedColor">#FF60625B</Color>
+        <Color x:Key="CanvasColor">#FFF6F6F2</Color>
         <Color x:Key="SurfaceColor">#FFFFFFFF</Color>
-        <Color x:Key="BrandColor">#FF006C66</Color>
+        <Color x:Key="BrandColor">#FFD33320</Color>
         <Color x:Key="AccentColor">#FFE9B949</Color>
         <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}" />
         <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />

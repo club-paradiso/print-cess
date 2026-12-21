@@ -83,8 +83,7 @@ The footer links to `/legal`, a separate set of Korean pages that a visitor can 
 without zooming or scrolling sideways: 개인정보 처리방침 (`/legal/privacy`), 이용약관
 (`/legal/terms`), 보안 정책 (`/legal/security`) and 라이선스·오픈소스 고지 (`/legal/licenses`). Each
 opens with a plain-language summary, then a contents list; tables turn into stacked cards below
-640 px. The privacy policy link is first and set apart in weight and colour, and `/start` carries
-the same links, so the policy stays reachable from the service itself (개인정보 보호법 시행령
+640 px. The privacy policy link is first and set apart in weight and colour, and the consolidated guide at `/promo#how` shares that footer, so the policy stays reachable from the service itself (개인정보 보호법 시행령
 제31조제2항).
 
 The pages replaced a modal that showed the raw English `SECURITY.md`, `docs/PRIVACY.md` and

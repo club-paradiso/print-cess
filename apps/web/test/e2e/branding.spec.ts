@@ -143,12 +143,24 @@ test("@viewport phone root lands on /promo while desktop keeps the kiosk", async
     await expect(page).toHaveURL(/\/$/u);
   } else {
     await expect(page).toHaveURL(/\/promo$/u);
-    await expect(page.locator("h1")).toBeVisible();
-    // Header artwork becomes white when laid over the hero film. Check the
-    // footer lockup, where the deep-crimson endorsement remains the theme color.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // The endorsement keeps its own contrast on the paper background.
     const footerLogo = page.locator("footer .pc-club-paradiso");
     await expect(footerLogo).toBeVisible();
     await expect(footerLogo).toHaveCSS("color", "rgb(168, 43, 45)");
     await expect(footerLogo).toHaveCSS("opacity", "1");
   }
+});
+
+test("on a narrow station the QR code precedes the later steps", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/kiosk");
+  const code = page.locator(".kiosk-qr img");
+  await expect(code).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const qr = (await code.boundingBox())!;
+  const steps = (await page.locator(".kiosk-steps").boundingBox())!;
+  expect(qr.width).toBeGreaterThan(245);
+  expect(qr.y + qr.height).toBeLessThanOrEqual(Math.min(steps.y, 844));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

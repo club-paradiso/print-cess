@@ -75,6 +75,6 @@ describe("root page", () => {
 
     await RootPage({ searchParams: Promise.resolve({}) });
 
-    expect(redirect).toHaveBeenCalledWith("/start");
+    expect(redirect).toHaveBeenCalledWith("/promo");
   });
 });

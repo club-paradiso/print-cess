@@ -83,9 +83,15 @@ export function MoreTabs() {
             </ul>
           </div>
           <div className={styles.tabActions}>
-            <Link className={styles.primary} href={item.href}>
-              {item.cta}
-            </Link>
+            {item.id === "print" ? (
+              <a className={styles.primary} href={item.href}>
+                {item.cta}
+              </a>
+            ) : (
+              <Link className={styles.primary} href={item.href}>
+                {item.cta}
+              </Link>
+            )}
             {"secondaryHref" in item ? (
               <Link className={styles.tertiary} href={item.secondaryHref}>
                 {item.secondaryCta}

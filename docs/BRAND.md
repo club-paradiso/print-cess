@@ -2,7 +2,7 @@
 
 ## Name and descriptors
 
-The formal product name is **Print-cess by Paradiso**. Use the full name in screen titles,
+The formal product name is **Print-cess by Club Paradiso**. Use the full name in screen titles,
 metadata, README-level descriptions, installers, and first mention. “Print-cess” is acceptable in
 compact repeated UI after the full-name context is visible.
 
@@ -10,16 +10,19 @@ compact repeated UI after the full-name context is visible.
 - Korean descriptor: **휴대전화에서 보내고 바로 출력하는 안전한 셀프 인쇄**
 - Windows display name: **Print-cess Kiosk**
 
-Do not imply a relationship with the unrelated “Printess” service. Paradiso is the parent brand.
+Do not imply a relationship with the unrelated “Printess” service. Club Paradiso is the parent brand.
 No prior parent brand or repository name may remain in content or metadata.
 
 ## Visual language
 
-The product is calm civic-service infrastructure: clear, steady, accessible, and neutral. The
-name's wordplay may appear once in the primary mark through a compact tiara-shaped paper edge,
-but it must remain readable first as a printer. Do not add castles, princess characters, ornate
-scripts, glitter effects, luxury motifs, or an excess of pink. Decoration never competes with the
-next action.
+A visitor should recognise the paper they are about to collect. The printer mark feeds in a
+sheet with a folded corner. That corner reappears on the large sheet carrying the QR code
+and on the film in the introduction. Reserve it for large surfaces with space around the
+content. Keep it away from QR modules, faces, text, and interactive controls.
+
+Use one clear headline, numbered instructions and fine rules. In the file picker the whole
+row is a target. A printed photo or folder shows where tapping will take the visitor. Keep
+labels legible even with the illustration hidden.
 
 ### Palette
 
@@ -27,15 +30,11 @@ The palette is built around one colour, Print-cess Crimson. Five brand colours, 
 
 | Name       | Value     | Job                                                            |
 | ---------- | --------- | -------------------------------------------------------------- |
-| Crimson    | `#cc383a` | The one primary action per screen, work in progress, the mark  |
-| Warm Ink   | `#2b1f21` | Headings and strong text, QR modules, the camera viewfinder    |
-| Warm Paper | `#faf8f7` | Page background everywhere                                     |
-| Soft Blush | `#fde4e4` | Selected and informational surfaces, icon tiles                |
+| Crimson    | `#d33320` | The one primary action per screen, work in progress, the mark  |
+| Warm Ink   | `#191a18` | Headings and strong text, QR modules, the camera viewfinder    |
+| Warm Paper | `#f6f6f2` | Page background everywhere                                     |
+| Soft Blush | `#ffe5dc` | Selected and informational surfaces                            |
 | Sage       | `#6a9a5b` | Success and "safe" only: printed, saved, deleted, ready to use |
-
-Every neutral (ink, lines, paper) carries a trace of the crimson's warmth, so the page reads as one
-family instead of crimson on cold blue-grey. Crimson's complement, cyan-teal, is never used: next to
-the brand it vibrates and reads as a second brand. Sage sits well away from it.
 
 Sage is 3.3:1 on white, so it is a fill and an accent and never the colour of text; success text
 uses its deeper step `#3f6b38` (6.2:1). Success is never the colour of a primary button. Amber is
@@ -62,13 +61,12 @@ app styles use only the semantic layer, never a raw hue or hex:
 | Type    | `--pc-font-sans`, `--pc-font-mono`, `--pc-text-display` … `--pc-text-helper`                                                                               |
 | Motion  | `--pc-ease-out`, `--pc-duration-fast` / `-base` / `-slow`                                                                                                  |
 
-Every text pairing in the semantic layer is measured against WCAG 2.2 AA; the table sits at the
-top of the token file. QR codes are drawn on a canvas and cannot read CSS, so their two colours
-live in `apps/web/src/lib/qr-style.ts` (Warm Ink on white; a tinted code scans worse).
+Check WCAG AA contrast when changing the palette. QR codes use the same ink on white in
+`apps/web/src/lib/qr-style.ts`. The Windows client uses the equivalent resource brushes
+in `apps/kiosk/Paradiso.PrintCess.Kiosk/App.xaml`.
 
-Gradients belong to the app icon only. Buttons, cards, navigation, forms, kiosk controls, and
-error messages are solid colour. Rounded corners are moderate and follow the radius scale; pills
-are for small chips and the language/help controls, not for panels.
+Keep buttons and notices flat. Use the radius scale for controls and reserve shadows for
+overlays. Status icons and text should convey state together.
 
 The product is light-only by decision, not omission: the kiosk is a controlled public display,
 managed workstations run fixed themes, and the phone visit is a few minutes in a lit office. The
@@ -77,12 +75,10 @@ redefinition of the semantic layer and nothing else.
 
 ### Type
 
-A system sans-serif stack led by Pretendard and Inter where they are installed, then the
-platform's own Korean and Latin faces (`--pc-font-sans`). The one web font is the wordmark's
-Pathway Extreme, which `next/font` self-hosts at build time, so the kiosk and managed workstations
-never reach a font host; everything else is a system face. Headings are heavy and tightly tracked; body copy is 18 px at 1.55 line height;
-Korean text breaks between words (`word-break: keep-all`). Identifiers such as transfer codes use
-`--pc-font-mono`.
+The web client serves Pretendard Variable in dynamic subsets from its own origin.
+`--pc-font-sans` includes platform fallbacks for other scripts. Pathway Extreme is reserved
+for the wordmark. Body copy is 18 px at 1.55 line height. Break Korean between words
+(`word-break: keep-all`). Use tabular figures for changing timers and pairing digits.
 
 Primary controls are at least 64 px high and focus indication is obvious. Color never carries
 meaning alone. Test contrast in every state.
@@ -92,42 +88,33 @@ meaning alone. Test contrast in every state.
 `packages/ui` carries only what the screens use: `Wordmark` and `PrintcessMark`, `PrimaryButton`,
 `SecondaryButton`, `TertiaryButton`, `DestructiveButton`, `ProgressSteps` (a segmented bar, optionally naming each step),
 `StatusIcon` (info, success, warning, error), `RouteGlyph` (where a file goes: two objects and the
-path between them, decorative and still), `ScanFrame` (the mark's four QR corners, drawn
-around any code the service shows), `HandoffIllustration` (a sheet entering or leaving the
-printer while the service is genuinely working), and `ScreenShell`. Icons are Lucide throughout;
-the mark is the only custom drawing, and emoji are not used.
+path between them), `ScanFrame` (the four corners on the Beacon and transfer QR codes),
+`HandoffIllustration` and `ScreenShell`. Use Lucide for controls and the two-colour
+`PaperArt` drawings for photo selection, file selection and scanning.
 
 ## Wordmark and icon
 
-The mark is a printer. The sheet going in has a crown's three points and a small jewel above it;
-the sheet coming out carries a four-corner scan frame; a sage status light sits on the body. The
-crown is the name's only princess reference and must read as paper before it reads as a tiara.
-Do not add castles, characters, glitter, or more crowns elsewhere in the interface.
+A single ink wordmark sits beside the red printer. Keep the hyphen and the word on one
+line. On phones, stack the Club Paradiso endorsement below the wordmark. The accessible
+name is “Print-cess by Club Paradiso”. The illustration is decorative.
 
-The wordmark sets “Print-” in Warm Ink and “cess” in Crimson, in Pathway Extreme, heavy and tightly tracked, with
-“by Club Paradiso” as a quieter endorsement. On a phone header the endorsement stacks under the
-name so the lockup stays narrow. The hyphen is part of the name and never a line break. The whole
-group has the accessible name “Print-cess by Club Paradiso”; the split colours and the icon are
-hidden from assistive technology. In running text the name is plain “Print-cess”, never
-recoloured mid-word. Technical identifiers (`print-cess`, `@print-cess/*`) are unchanged.
+Keep these versions of the mark in sync.
 
-Assets:
-
-- `packages/ui/src/index.tsx` — the React mark, flat on the page (Crimson body, blush crown).
-- `apps/web/src/app/icon.svg` — the app icon and favicon: the mark reversed out of a crimson tile,
-  simplified so it survives 16 px (one central QR module instead of four).
-- `docs/assets/print-cess-mark.svg` — the same tile for documentation and repository surfaces.
+- `packages/ui/src/index.tsx` renders the inline web mark.
+- `apps/web/src/app/icon.svg` supplies the favicon.
+- `docs/assets/print-cess-mark.svg` supplies the documentation mark.
+- `apps/kiosk/Paradiso.PrintCess.Kiosk/MainWindow.xaml` draws the same paths in WPF.
 
 ### The Beacon
 
 The Beacon is the wayfinding tile: the mark on a white sheet inside a solid Crimson rounded
 square, wrapped in white scan-frame corners (`Beacon` in `packages/ui`). It appears on the home
-page's Print section and in the header of the shared display, so a visitor can match one to the
+page's Print section and above the shared display’s QR code, so a visitor can match one to the
 other. Keep it flat (no gradient, shadow or motion), keep it clear of the QR code and its quiet
 zone, and never let it carry meaning alone: the words beside it say the same thing and it is
 hidden from assistive technology. See `PRINT_FIRST_ENTRY.md`.
 
-Keep the three geometrically synchronized. There is deliberately no web app manifest or
+There is deliberately no web app manifest or
 home-screen icon: a visit is meant to end with the browser's site data cleared, and an installed
 app would work against that.
 

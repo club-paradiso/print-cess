@@ -26,6 +26,7 @@ import {
 } from "@/lib/document-scan-engine";
 import { recognizeDocument, terminateOcrWorker } from "@/lib/scan-ocr";
 import { buildScannedPdf, type PdfImagePage } from "@/lib/scan-pdf";
+import { PaperArt } from "@/components/shared/paper-art";
 import { advancedScanCopy } from "./scan-advanced-copy";
 import { DocumentCropEditor } from "./document-crop-editor";
 import { LiveDocumentCamera } from "./live-document-camera";
@@ -357,7 +358,7 @@ export function ScanComposer({
 
       {pages.length === 0 ? (
         <div className="scan-empty">
-          <Camera aria-hidden="true" />
+          <PaperArt kind="scan" />
           <p>{copy.empty}</p>
         </div>
       ) : (

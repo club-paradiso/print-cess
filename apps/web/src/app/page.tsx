@@ -17,7 +17,7 @@ export default async function RootPage({
     view?: string | string[];
   }>;
 }) {
-  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/start");
+  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/promo");
   const { printing, sound, kiosk, view } = await searchParams;
   const locale = await requestKioskLocale();
   const requestHeaders = await headers();

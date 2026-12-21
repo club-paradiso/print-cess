@@ -1,22 +1,16 @@
-/* /promo: the Print-cess marketing page. Product screens never load this file.
-   Colours are the semantic tokens from packages/ui plus translucent Ink Navy
-   (rgb 30 27 75) for hairlines, shadows and the film shade. Scale, rhythm and
-   hero treatment follow the TAPSO marketing site. */
-
+/* The public introduction uses the same type, paper and ink as the kiosk. */
 .page {
-  --font: "Pretendard Variable", Pretendard, var(--pc-font-sans);
-  --ink-rgb: 28 20 21;
+  --ink-rgb: 25 26 24;
   --hairline: rgb(var(--ink-rgb) / 9%);
   --hairline-strong: rgb(var(--ink-rgb) / 16%);
   --on-dark-hairline: rgb(255 255 255 / 14%);
   --accent-on-dark: var(--pc-crimson-300);
-  --fs-display: clamp(2.5rem, 1rem + 4.6vw, 4.75rem);
   --fs-h2: clamp(1.95rem, 1.2rem + 2.9vw, 3.4rem);
   --fs-h3: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
   --fs-lede: clamp(1.05rem, 0.98rem + 0.32vw, 1.25rem);
   --section-y: clamp(56px, 5rem + 3vw, 120px);
   --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right), min(4vw, 40px));
-  --header-h: 68px;
+  --header-h: 80px;
   --shadow-card: 0 1px 2px rgb(var(--ink-rgb) / 4%), 0 16px 40px -18px rgb(var(--ink-rgb) / 22%);
   --shadow-device: 0 2px 4px rgb(var(--ink-rgb) / 10%), 0 40px 90px -28px rgb(var(--ink-rgb) / 50%);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -24,7 +18,7 @@
   min-height: 100dvh;
   background: var(--pc-surface);
   color: var(--pc-text-primary);
-  font-family: var(--font);
+  font-family: var(--pc-font-sans);
   word-break: keep-all;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
@@ -64,8 +58,8 @@
   top: 0;
   z-index: 50;
   /* Opaque, so the page scrolling underneath never shows through. */
-  background: #fff;
-  border-bottom: 1px solid var(--hairline);
+  background: var(--pc-background);
+  border-bottom: 1px solid var(--pc-border);
 }
 .headerInner {
   display: flex;
@@ -86,11 +80,12 @@
   font-size: 21px;
 }
 .nav {
-  display: none;
+  display: flex;
   gap: 2px;
   margin-inline-start: auto;
 }
 .nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -119,8 +114,8 @@
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: var(--pc-radius-pill);
-  background: var(--pc-brand);
+  border-radius: var(--pc-radius-md);
+  background: var(--pc-surface-inverse);
   color: var(--pc-text-on-brand);
   font-size: 15px;
   font-weight: 700;
@@ -129,109 +124,28 @@
 .headerCta:hover {
   background: var(--pc-brand-hover);
 }
-.menu {
-  position: relative;
-}
-.menuButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--pc-radius-pill);
-  color: var(--pc-text-primary);
-  font-size: 15px;
-  font-weight: 650;
-  cursor: pointer;
-  list-style: none;
-}
-.menuButton::-webkit-details-marker {
-  display: none;
-}
-.menuClose,
-.menu[open] .menuOpen {
-  display: none;
-}
-.menu[open] .menuClose {
-  display: inline;
-}
-.menuList {
-  position: absolute;
-  top: calc(100% + 10px);
-  inset-inline-end: 0;
-  display: grid;
-  width: min(260px, calc(100vw - 32px));
-  padding: 8px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--pc-radius-lg);
-  background: var(--pc-surface);
-  box-shadow: var(--shadow-card);
-}
-.menuList a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: var(--pc-radius-sm);
-  color: var(--pc-ink-900);
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.menuList a:hover {
-  background: var(--pc-surface-brand-subtle);
-}
-@media (min-width: 1000px) {
-  .nav {
-    display: flex;
-  }
-  .menu {
-    display: none;
-  }
-}
 
-/* Over the film the header drops its panel and turns white. The wordmark
-   reads its colours from tokens, so redefining them here is enough. */
-:global(html[data-promo-over-film="true"]) .header {
-  --pc-text-primary: #fff;
-  --pc-text-muted: rgb(255 255 255 / 80%);
-  --pc-club-paradiso: #fff;
-  --pc-brand: var(--pc-crimson-300);
-  --pc-text-secondary: rgb(255 255 255 / 88%);
-  --pc-text-brand: #fff;
-  background: transparent;
-  border-bottom-color: transparent;
-}
-:global(html[data-promo-over-film="true"]) .header .headerCta {
-  background: #fff;
-  color: var(--pc-ink-900);
-}
-:global(html[data-promo-over-film="true"]) .header :where(a, summary):focus-visible {
-  outline-color: var(--pc-focus-ring-on-inverse);
-}
-
-/* --- Hero ------------------------------------------------------------- */
+/* Give the film its own sheet. The heading, actions and credit keep their
+   contrast independently of either scene or video playback. */
 .hero {
-  position: relative;
-  margin-top: calc(-1 * var(--header-h));
-  background: var(--pc-surface-inverse);
-  color: var(--pc-text-on-inverse);
+  background: var(--pc-background);
 }
 .heroStage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: max(720px, 100svh);
-  max-height: 1000px;
-  isolation: isolate;
-  overflow: hidden;
+  width: min(1200px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-block: clamp(44px, 7vw, 100px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  grid-template-areas: "copy film" "copy credit";
+  gap: 10px min(4vw, 60px);
 }
 .film {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--pc-surface-inverse);
+  grid-area: film;
+  position: relative;
+  overflow: hidden;
+  background: var(--pc-surface-sunken);
+  min-height: clamp(408px, 41vw, 570px);
+  --fold-size: clamp(44px, 5.6vw, 86px);
 }
 .scene {
   position: absolute;
@@ -258,241 +172,92 @@
 .video[data-ready="true"] {
   opacity: 1;
 }
-.shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(var(--ink-rgb) / 90%) 0%,
-      rgb(var(--ink-rgb) / 72%) 42%,
-      rgb(var(--ink-rgb) / 0%) 88%
-    ),
-    linear-gradient(0deg, rgb(var(--ink-rgb) / 88%) 0%, rgb(var(--ink-rgb) / 0%) 40%),
-    linear-gradient(180deg, rgb(var(--ink-rgb) / 70%) 0%, rgb(var(--ink-rgb) / 0%) 26%);
-}
+
 .heroBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  gap: 48px;
-  width: min(1200px, calc(100% - 2 * var(--gutter)));
-  margin: 0 auto;
-  padding: 168px 0 clamp(72px, 9vh, 112px);
-}
-@media (min-width: 1000px) {
-  .heroBody {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-.heroCopy {
-  max-width: 820px;
-}
-@media (min-width: 760px) {
-  .heroCopy h1 span {
-    white-space: nowrap;
-  }
+  grid-area: copy;
+  align-self: center;
+  padding-bottom: 24px;
 }
 .eyebrow {
-  color: rgb(255 255 255 / 84%);
-  font-size: 15px;
-  font-weight: 700;
+  color: var(--pc-text-brand);
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 680;
+  letter-spacing: -0.015em;
 }
 .heroCopy h1 {
-  margin: 18px 0 22px;
-  font-size: var(--fs-display);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-  text-shadow: 0 2px 24px rgb(var(--ink-rgb) / 40%);
+  margin-block: clamp(14px, 1.4vw, 22px) clamp(20px, 2.3vw, 34px);
+  font-size: clamp(32px, 4.45vw, 62px);
+  letter-spacing: -0.055em;
+  font-weight: 790;
+  line-height: 1.14;
 }
 .heroCopy h1 span {
   display: block;
 }
 .heroCopy h1 span:last-child {
-  color: var(--accent-on-dark);
+  color: var(--pc-brand);
 }
-.heroLead {
-  word-break: keep-all;
-  text-wrap: balance;
-  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
-  font-weight: 700;
-  line-height: 1.4;
+.heroLead,
+.heroGloss {
+  color: var(--pc-text-secondary);
+  font-size: var(--fs-lede);
+  line-height: 1.56;
   letter-spacing: -0.02em;
 }
-.heroGloss {
-  margin-top: 8px !important;
-  color: rgb(255 255 255 / 84%);
-  font-size: var(--fs-lede);
+.heroLead span {
+  display: block;
 }
 .heroActions {
+  margin-top: clamp(24px, 3vw, 42px);
   display: flex;
-  flex-wrap: wrap;
   gap: 12px;
-  margin-top: 32px;
-}
-/* The hero copy is one centred block: the column shrinks to its widest line
-   and the eyebrow, catchphrase, lead and buttons share its centre line. It
-   stays on the left, so the film's subject is not covered. */
-.heroCopy {
-  width: fit-content;
-  text-align: center;
-}
-.heroActions {
-  justify-content: center;
-}
-.heroStatus {
-  max-width: 520px;
-  margin-top: 22px !important;
-  color: rgb(255 255 255 / 84%);
-  font-size: 15px;
-  line-height: 1.55;
-}
-.heroStatus a {
-  color: #fff;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.statusDot {
-  --dot: var(--pc-warning);
-  display: inline-block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-inline-end: 8px;
-  vertical-align: 0.1em;
-  border-radius: 50%;
-  background: var(--dot);
-}
-.hero .statusDot {
-  --dot: var(--pc-warning-on-inverse);
-}
-.hero :where(a, button):focus-visible {
-  outline-color: var(--pc-focus-ring-on-inverse);
+  flex-wrap: wrap;
 }
 .credit {
-  position: absolute;
-  right: max(var(--gutter), calc((100% - 1200px) / 2));
-  bottom: 22px;
-  max-width: 360px;
-  color: rgb(255 255 255 / 82%);
+  grid-area: credit;
+  color: var(--pc-text-muted);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.35;
   text-align: end;
 }
-
-/* Below the wide layout the copy block sits in the middle of the screen,
-   not against the left gutter. Wide screens keep it on the left, clear of
-   the film's subject. */
-@media (max-width: 999px) {
-  .heroCopy {
-    margin-inline: auto;
-  }
-  .credit {
-    left: var(--gutter);
-    right: var(--gutter);
-    max-width: none;
-    text-align: center;
-  }
-}
-
-/* An unbroken take: both clips drift very slowly the whole time, so neither
-   the long crossfade nor a clip's own restart ever reads as a cut. */
-.scene {
-  animation: drift 24s ease-in-out infinite alternate;
-}
-@keyframes drift {
-  from {
-    transform: scale(1.06) translate3d(-0.6%, 0, 0);
-  }
-  to {
-    transform: scale(1) translate3d(0.6%, 0, 0);
-  }
-}
-
-/* On a phone the film is a picture above the copy, not behind it: the copy
-   sits on solid navy, so its contrast never depends on the frame. */
 @media (max-width: 759px) {
-  .heroStage {
-    display: block;
-    min-height: 0;
-    max-height: none;
-  }
-  .film {
-    position: relative;
-    z-index: 0;
-    /* The header overlays the top of the strip, so add its height back. */
-    height: calc(var(--header-h) + clamp(180px, 30svh, 280px));
-  }
-  .shade {
-    background:
-      linear-gradient(0deg, rgb(var(--ink-rgb)) 0%, rgb(var(--ink-rgb) / 0%) 48%),
-      linear-gradient(180deg, rgb(var(--ink-rgb) / 80%) 0%, rgb(var(--ink-rgb) / 0%) 32%);
-  }
-  .heroBody {
-    position: relative;
-    margin-top: 0;
-    padding: 16px 0 24px;
-  }
-  .heroCopy h1 {
-    margin: 10px 0 14px;
-    font-size: clamp(1.6rem, 7.3vw, 2.25rem);
-    line-height: 1.15;
-  }
-  .eyebrow {
-    font-size: 13px;
-  }
-  /* Break after the comma, so each clause stays on one line. */
-  .heroLead span {
-    display: block;
-  }
-  .heroLead {
-    font-size: 16px;
-    line-height: 1.55;
-  }
-  .heroGloss {
-    font-size: 14px;
-  }
-  .heroActions {
-    margin-top: 20px;
-    gap: 8px;
-  }
-  .heroActions a {
-    min-height: 48px;
-    padding-inline: 16px;
-    font-size: 15px;
-  }
-  .heroStatus {
-    margin-top: 16px !important;
-    font-size: 13px;
-  }
   .headerInner {
     gap: 8px;
-  }
-  .brand :global(.pc-wordmark--compact strong) {
-    font-size: 18px;
   }
   .headerCta {
     padding-inline: 12px;
     font-size: 14px;
   }
-  .nav + .headerActions {
-    margin-inline-start: auto;
+  .heroStage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "film" "credit";
+    padding-block: clamp(32px, 8vw, 54px) 32px;
   }
-  .menuButton {
-    padding-inline: 8px;
+  .heroBody {
+    padding-bottom: 22px;
   }
-
+  .heroCopy h1 {
+    font-size: clamp(29px, 9.25vw, 58px);
+  }
+  .heroLead,
+  .heroGloss {
+    font-size: clamp(16px, 4.3vw, 19px);
+  }
+  .heroActions {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 8px;
+  }
+  .heroActions a {
+    padding-inline: 6px;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  .film {
+    min-height: 0;
+    aspect-ratio: 1.32;
+  }
   .credit {
-    position: static;
-    width: min(1200px, calc(100% - 2 * var(--gutter)));
-    max-width: none;
-    margin: 0 auto;
-    padding: 0 0 20px;
-    font-size: 11px;
-    text-align: center;
+    font-size: 12px;
   }
 }
 
@@ -614,12 +379,12 @@
   letter-spacing: 0.01em;
 }
 .kickerDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
   background: var(--pc-brand);
 }
-.sectionHead h2 {
+.sectionHead :is(h1, h2) {
   margin-top: 14px;
   font-size: var(--fs-h2);
   font-weight: 800;
@@ -1808,7 +1573,7 @@ details[open] > summary .chevron {
   display: grid;
   gap: 18px;
   padding: clamp(24px, 4vw, 36px);
-  font-family: var(--font);
+  font-family: var(--pc-font-sans);
   word-break: keep-all;
 }
 .dialogHead {
@@ -2112,7 +1877,7 @@ details[open] > summary .faqToggle::after {
   .split {
     gap: 24px;
   }
-  .sectionHead h2 {
+  .sectionHead :is(h1, h2) {
     font-size: clamp(1.6rem, 5.5vw, 2.35rem);
     line-height: 1.25;
   }
@@ -2238,18 +2003,6 @@ details[open] > summary .faqToggle::after {
 }
 
 @media (max-width: 359px) {
-  .menuButton span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .menuButton {
-    width: 44px;
-    justify-content: center;
-    padding: 0;
-  }
   .brand :global(.pc-wordmark small) {
     font-size: 10px;
   }
@@ -2297,7 +2050,7 @@ details[open] > summary .faqToggle::after {
 .view:not([data-view="home"]) > .section:first-child {
   padding-top: clamp(40px, 6vw, 88px);
 }
-.view .sectionHead h2 {
+.view .sectionHead :is(h1, h2) {
   text-wrap: balance;
 }
 .statementBand {
@@ -2315,12 +2068,6 @@ details[open] > summary .faqToggle::after {
   max-width: none;
 }
 
-.nav {
-  display: flex;
-}
-.nav a {
-  position: relative;
-}
 .nav a[aria-current="page"] {
   color: var(--pc-text-primary);
 }
@@ -2343,6 +2090,9 @@ details[open] > summary .faqToggle::after {
     height: auto;
     min-height: 60px;
     padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .nav + .headerActions {
+    margin-inline-start: auto;
   }
   .nav {
     order: 3;

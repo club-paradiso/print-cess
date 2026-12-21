@@ -8,7 +8,7 @@
         Background="{StaticResource CanvasBrush}"
         PreviewKeyDown="OnPreviewKeyDown"
         Closing="OnClosing">
-    <Grid Margin="64">
+    <Grid Margin="48,32">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -20,12 +20,14 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="{Binding ProductName}" FontSize="34" FontWeight="SemiBold" />
-                <TextBlock Text="Secure self-service document printing" FontSize="18" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Viewbox Width="44" Height="44" Margin="0,0,14,0">
+                    <Path Fill="{StaticResource BrandBrush}" Data="M14 2H36V16H50V19H14Z M40 2L50 12H40Z M8 23H56Q62 23 62 29V50H52V38H12V50H2V29Q2 23 8 23Z M16 42H48V62H16Z M22 48V52H42V48Z" />
+                </Viewbox>
+                <TextBlock Text="{Binding ProductName}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Border Background="#FF8A3B2E" CornerRadius="24" Padding="20,10" Margin="0,0,14,0">
+                <Border Background="#FF8A3B2E" CornerRadius="6" Padding="20,10" Margin="0,0,14,0">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -38,13 +40,13 @@
                     </Border.Style>
                     <TextBlock Text="SIMULATOR · 실제 인쇄 안 됨" Foreground="White" FontSize="18" FontWeight="Bold" />
                 </Border>
-                <Border Background="{StaticResource BrandBrush}" CornerRadius="24" Padding="24,10">
+                <Border Background="{StaticResource BrandBrush}" CornerRadius="6" Padding="24,10">
                     <TextBlock Text="{Binding StatusLabel}" Foreground="White" FontSize="20" FontWeight="SemiBold" />
                 </Border>
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="0,42,0,42">
+        <Grid Grid.Row="1" Margin="0,32">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.1*" />
                 <ColumnDefinition Width="0.9*" />
@@ -57,10 +59,20 @@
                 <TextBlock Text="{Binding SafeErrorCode}" FontSize="20" Foreground="#FF8A3B2E" Margin="0,18,0,0" />
             </StackPanel>
 
-            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" CornerRadius="32" Padding="34" BorderBrush="#FFD5E0DC" BorderThickness="2" MinWidth="420" MinHeight="420">
+            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" Padding="34" MinWidth="420" MinHeight="420">
                 <Grid>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="110" Height="110" CornerRadius="55" Background="#FFE1EFEC">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State}" Value="Preparing">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Border Width="110" Height="110" Background="{StaticResource SurfaceBrush}">
                             <TextBlock Text="↗" FontSize="58" Foreground="{StaticResource BrandBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="QR 코드를 준비하고 있습니다" FontSize="20" Foreground="{StaticResource MutedBrush}" Margin="0,24,0,0" />
@@ -82,9 +94,14 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <!-- The fold stays entirely inside the sheet padding, clear of the code. -->
+            <Grid Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Width="34" Height="34" Background="{StaticResource CanvasBrush}" IsHitTestVisible="False">
+                <Path Fill="{StaticResource BrandBrush}" Data="M0 0 L34 34 H0 Z" />
+            </Grid>
         </Grid>
 
-        <Border Grid.Row="2" Background="#FFE4ECE9" CornerRadius="18" Padding="24,16">
+        <Border Grid.Row="2" BorderBrush="#FFD8DAD2" BorderThickness="0,1,0,0" Padding="0,20,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

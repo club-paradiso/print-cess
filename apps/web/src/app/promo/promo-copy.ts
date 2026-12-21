@@ -113,7 +113,7 @@ export const more = {
         "HWPX는 프린터가 지원할 때만 고를 수 있어요. 그 밖의 문서는 PDF로 저장한 뒤 고르세요.",
       ],
       cta: "QR 연결 안내 열기",
-      href: "/start",
+      href: "#how",
     },
     {
       id: "share",
