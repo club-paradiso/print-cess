@@ -274,7 +274,12 @@ export default async function PromoPage() {
           >
             <div className={`${styles.container} ${styles.split}`}>
               <div>
-                <SectionHead kicker="개인정보" title={trust.privacyTitle} id="privacy-title" topLevel>
+                <SectionHead
+                  kicker="개인정보"
+                  title={trust.privacyTitle}
+                  id="privacy-title"
+                  topLevel
+                >
                   <p>{trust.privacyLead}</p>
                 </SectionHead>
                 <p className={styles.privacyCaveat}>{trust.privacyCaveat}</p>

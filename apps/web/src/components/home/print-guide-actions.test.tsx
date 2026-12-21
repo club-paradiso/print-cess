@@ -24,6 +24,8 @@ describe("consolidated print guide", () => {
     const entry = PrintGuideActions({ locale: "en" }).props.children[0];
     expect(entry.props.sessionOrigin).toBe("https://print.example");
     vi.stubEnv("PUBLIC_BASE_URL", "https://print.example/not-an-origin");
-    expect(PrintGuideActions({ locale: "en" }).props.children[0].props.sessionOrigin).toBeUndefined();
+    expect(
+      PrintGuideActions({ locale: "en" }).props.children[0].props.sessionOrigin,
+    ).toBeUndefined();
   });
 });
