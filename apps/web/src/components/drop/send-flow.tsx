@@ -16,7 +16,6 @@ import {
   Download,
   Files,
   FilePlus2,
-  Image as ImageIcon,
   LockKeyhole,
   Send,
   Share2,
@@ -375,14 +374,12 @@ export function SendFlow({
                 sources={[
                   {
                     id: "photos",
-                    icon: <ImageIcon />,
                     label: text("locationPhotos"),
                     hint: text("dropSourcePhotosHint"),
                     onPick: () => photoInput.current?.click(),
                   },
                   {
                     id: "files",
-                    icon: <Files />,
                     label: text("locationFiles"),
                     hint: text("dropSourceFilesHint"),
                     onPick: () => fileInput.current?.click(),

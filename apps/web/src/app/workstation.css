@@ -92,15 +92,15 @@
 }
 
 .workstation-readiness--ready {
-  border-inline-start: 5px solid var(--pc-success);
+  background: var(--pc-success-surface);
 }
 
 .workstation-readiness--limited {
-  border-inline-start: 5px solid var(--pc-warning);
+  background: var(--pc-warning-surface);
 }
 
 .workstation-readiness--blocked {
-  border-inline-start: 5px solid var(--pc-destructive);
+  background: var(--pc-destructive-surface);
 }
 
 .workstation-readiness__headline {

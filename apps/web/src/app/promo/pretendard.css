@@ -1,5 +1,5 @@
 /* Pretendard Variable v1.3.9, dynamic subset (SIL OFL 1.1, see /promo/fonts/LICENSE.txt).
-   Self-hosted for /promo only; product screens keep the system font stack. */
+   Shared by the kiosk, phone and introduction. Only matching subsets load. */
 /**
  * Minified by jsDelivr using clean-css v5.3.3.
  * Original file: /gh/orioncactus/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css
@@ -1144,4 +1144,3 @@
     U+ad-ae, U+b7, U+bb, U+bf, U+2013-2014, U+201c-201d, U+2122, U+ac00, U+ace0, U+ae30, U+b2e4,
     U+b85c, U+b9ac, U+c0ac, U+c2a4, U+c2dc, U+c774, U+c778, U+c9c0, U+d558;
 }
-/*# sourceMappingURL=/sm/49af798104dba87a942919357f383e653ce9152ba9bdc9bbfa8ba846a1b04235.map */

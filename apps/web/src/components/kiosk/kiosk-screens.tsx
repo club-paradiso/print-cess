@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowDownToLine,
-  Camera,
+  ArrowRight,
   CheckCircle2,
   Download,
   FileCheck2,
@@ -28,7 +28,7 @@ import {
   translate,
   type SupportedLocale,
 } from "@print-cess/i18n";
-import { Beacon, ScanFrame, Wordmark } from "@print-cess/ui";
+import { Beacon, Wordmark } from "@print-cess/ui";
 
 import { printArtifact, type PrintArtifact } from "@/lib/kiosk-print";
 import { LanguagePicker } from "@/components/shared/app-topbar";
@@ -181,7 +181,7 @@ export function KioskWaitingScreen({
                     <Icon aria-hidden="true" />
                     <span>
                       <strong>{locale === "ko" ? korean : translate(locale, key)}</strong>
-                      <small lang="en">{english}</small>
+                      {locale !== "en" ? <small lang="en">{english}</small> : null}
                     </span>
                   </Link>
                 </li>
@@ -193,15 +193,6 @@ export function KioskWaitingScreen({
 
       <div className="kiosk-layout">
         <section className="kiosk-instructions" aria-labelledby="kiosk-title">
-          {/* The same Beacon the visitor's guide (/start) shows, so somebody
-              told to "look for the screen with this mark" can match it. It
-              carries no words of its own: a label like "Start printing here"
-              read as a button to press, and the headline below already says
-              what to do. */}
-          <div className="kiosk-beacon">
-            <Beacon size="sm" />
-          </div>
-
           <h1
             id="kiosk-title"
             className={locale === "ko" ? "kiosk-title" : "kiosk-title kiosk-title--translated"}
@@ -211,15 +202,18 @@ export function KioskWaitingScreen({
                 <span>휴대전화 카메라로</span>
                 <span>
                   <em>QR 코드</em>를 비추세요
+                  <ArrowRight aria-hidden="true" />
                 </span>
               </>
             ) : (
               <span>{translate(locale, "kioskScanTitle")}</span>
             )}
           </h1>
-          <p className="kiosk-english" lang="en">
-            Point your phone camera at the QR code
-          </p>
+          {locale !== "en" ? (
+            <p className="kiosk-english" lang="en">
+              Point your phone camera at the QR code
+            </p>
+          ) : null}
           {/* One line, rotating through the languages that are not permanently
               on screen, so a visitor who reads neither Korean nor English still
               sees what to do. Hidden from assistive technology because a line
@@ -239,11 +233,8 @@ export function KioskWaitingScreen({
               printer. The first is the one happening at this screen. */}
           <ol className="kiosk-steps" aria-label="인쇄하는 방법">
             <li className="kiosk-step is-current">
-              <span className="kiosk-step__icon" aria-hidden="true">
-                <ScanLine />
-              </span>
               <span className="kiosk-step__number" aria-hidden="true">
-                1
+                01
               </span>
               <div>
                 <strong>
@@ -258,11 +249,8 @@ export function KioskWaitingScreen({
               </div>
             </li>
             <li className="kiosk-step">
-              <span className="kiosk-step__icon" aria-hidden="true">
-                <Smartphone />
-              </span>
               <span className="kiosk-step__number" aria-hidden="true">
-                2
+                02
               </span>
               <div>
                 <strong>
@@ -288,11 +276,8 @@ export function KioskWaitingScreen({
               </div>
             </li>
             <li className="kiosk-step">
-              <span className="kiosk-step__icon" aria-hidden="true">
-                <Printer />
-              </span>
               <span className="kiosk-step__number" aria-hidden="true">
-                3
+                03
               </span>
               <div>
                 <strong>
@@ -312,7 +297,7 @@ export function KioskWaitingScreen({
         </section>
 
         <section
-          className="kiosk-qr"
+          className="kiosk-qr paper-fold"
           aria-label={translate(locale, "kioskScanTitle")}
           // The QR URL carries the one-time upload token and key fingerprint.
           // End-to-end tests need to read it, but a Production kiosk must not
@@ -321,7 +306,7 @@ export function KioskWaitingScreen({
           data-session-url={process.env.NODE_ENV === "production" ? undefined : session?.qrUrl}
         >
           <p className="kiosk-qr__instruction">
-            <Camera aria-hidden="true" />
+            <Beacon size="sm" />
             <span>
               <strong>
                 {locale === "ko"
@@ -333,7 +318,6 @@ export function KioskWaitingScreen({
           </p>
           <div className="kiosk-qr__stage">
             <div className="kiosk-qr__frame">
-              <ScanFrame />
               {session ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={session.qrImage} alt={translate(locale, "kioskScanTitle")} />

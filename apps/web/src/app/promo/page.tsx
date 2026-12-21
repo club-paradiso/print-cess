@@ -30,8 +30,6 @@ import styles from "./promo.module.css";
 import { SupportAction } from "./support-action";
 import { supportConfig } from "./support-config";
 
-import "./pretendard.css";
-
 export const metadata: Metadata = {
   title: "Print-cess 소개 · Print-cess by Club Paradiso",
   description: "휴대전화에서 보내고 바로 출력하는 셀프 인쇄. 사용 방법과 주요 기능을 소개해요.",
@@ -125,11 +123,11 @@ export default async function PromoPage() {
               </p>
               <p className={styles.heroGloss}>{hero.gloss}</p>
               <div className={styles.heroActions}>
-                <Link className={styles.filmPrimary} href={KIOSK_VIEW_ONCE_PATH}>
+                <Link className={styles.primary} href={KIOSK_VIEW_ONCE_PATH}>
                   {hero.secondaryCta}
                   <ArrowRight aria-hidden="true" size={20} />
                 </Link>
-                <a className={styles.filmGlass} href="#how">
+                <a className={styles.secondary} href="#how">
                   {hero.cta}
                 </a>
               </div>

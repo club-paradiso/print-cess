@@ -7,7 +7,6 @@ import {
   CircleQuestionMark,
   Clock3,
   FileCheck2,
-  Files,
   Image as ImageIcon,
   Languages,
   LockKeyhole,
@@ -690,7 +689,6 @@ export function BatchMobileFlow({
             sources={[
               {
                 id: "photos",
-                icon: <ImageIcon />,
                 label: text("locationPhotos"),
                 hint: copy.photosHint,
                 disabled: selectionBusy,
@@ -698,7 +696,6 @@ export function BatchMobileFlow({
               },
               {
                 id: "files",
-                icon: <Files />,
                 label: text("locationFiles"),
                 hint: copy.filesHint,
                 disabled: selectionBusy,

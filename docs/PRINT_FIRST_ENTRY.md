@@ -74,16 +74,13 @@ promise beyond what the system does.
 One marker, shown in two places: on the phone's home page and on the shared display.
 
 - **Look:** the Print-cess mark on a white sheet, inside a solid Crimson rounded tile, wrapped
-  in the mark's own four scan-frame corners. No gradient, no shadow, no animation.
+  in four white scan-frame corners. No gradient, no shadow, no animation.
 - **Why this shape:** it reuses existing brand parts (the printer mark, the scan frame, Royal
   Crimson, the white sheet). A visitor matches crimson tile plus corner brackets to the same tile on
   the display, so finding the display is a recognition task, not a reading one.
-- **Where:** `Beacon` in `packages/ui` (`pc-beacon` in `packages/ui/src/styles.css`). Home:
-  `print-entry__beacon`, with "Look for the screen with this mark." Display: `kiosk-beacon` above
-  the headline, with no label of its own (see "Kiosk copy" below). The rescue sheet repeats it on
-  step 2.
-- **Never near the QR code.** It sits in the display's header, away from the code, so the QR keeps
-  its full quiet zone and colours (`apps/web/src/lib/qr-style.ts`).
+- **Placement.** `Beacon` in `packages/ui` appears on the phone at `print-entry__beacon`,
+  on the rescue sheet in step 2 and above the shared QR code at `kiosk-qr__instruction`.
+  Keep it separate from the QR image so the quiet zone stays intact.
 - **Never the only carrier of meaning.** It is `aria-hidden`. The words around it say the same
   thing, so the page works with a screen reader and in forced-colours mode.
 
@@ -172,14 +169,11 @@ at `/start`. When the browser kiosk is switched off in Production, `/` stays the
 `apps/web/src/components/kiosk/kiosk-screens.tsx`) is the primary screen of the service, so it was
 redesigned on 2026-10-13 to be read from a few steps away in a few seconds:
 
-- **Waiting.** Left: the Beacon (unlabelled), one headline
-  ("휴대전화 카메라로 QR 코드를 비추세요"), English beneath it, the rotating language line, and the
-  whole visit as three steps (point the camera, choose files on the phone, take the paper), with
-  the first drawn as current. Right: the QR code on a solid Crimson panel, the largest block
-  of colour on the screen, with "사진은 찍지 않아도 돼요" above the code and an emptying bar plus
-  the countdown below it. A footer carries the small print (deletion, no sign-up, file types,
-  languages). The old green "사용할 수 있어요" banner is gone; a small header pill appears only
-  while the code is being made ("QR 코드를 준비하고 있어요").
+- **Waiting.** The left column shows “휴대전화 카메라로 QR 코드를 비추세요”, the English
+  instruction, a rotating translation and three numbered steps. The right column holds a
+  white sheet with a red fold. The Beacon and “사진은 찍지 않아도 돼요” sit above the code.
+  A bar and countdown show the time remaining. On narrow screens the code comes before
+  the three steps. The footer lists deletion, account requirements, file types and languages.
 - **Sizing.** On landscape displays from 961×700 the screen never scrolls: the code sits in a
   size container and is the largest square that fits (`min(100cqw, 100cqh)`), up to 600 px plus
   its padding. This fixes 1280×1024, where the old `height: 100%` rule pushed the code past its

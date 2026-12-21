@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Copy,
-  Files,
   Image as ImageIcon,
   LockKeyhole,
   Pause,
@@ -268,14 +267,12 @@ export function BulkSendFlow({ initialLocale }: { initialLocale?: SupportedLocal
               sources={[
                 {
                   id: "photos",
-                  icon: <ImageIcon />,
                   label: copy.pickPhotos,
                   hint: copy.pickPhotosHint,
                   onPick: () => photoInput.current?.click(),
                 },
                 {
                   id: "files",
-                  icon: <Files />,
                   label: copy.pickFiles,
                   hint: copy.pickFilesHint,
                   onPick: () => fileInput.current?.click(),

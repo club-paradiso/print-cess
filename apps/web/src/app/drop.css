@@ -19,9 +19,9 @@
   gap: 6px;
   min-height: 44px;
   padding: 6px 12px;
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-pill);
-  background: var(--pc-surface);
+  border: 1px solid transparent;
+  border-radius: var(--pc-radius-md);
+  background: transparent;
   color: var(--pc-text-primary);
 }
 .drop-language:hover {
@@ -31,7 +31,7 @@
   width: 20px;
   height: 20px;
   flex: none;
-  color: var(--pc-brand);
+  color: currentColor;
 }
 .drop-language select {
   max-width: 8.5rem;
@@ -111,7 +111,6 @@
   padding: 12px 14px;
   border-radius: var(--pc-radius-md);
   background: var(--pc-surface-brand-subtle);
-  box-shadow: inset 4px 0 0 var(--pc-brand);
   color: var(--pc-text-primary) !important;
   font-size: 15px !important;
   line-height: 1.45 !important;
@@ -243,9 +242,11 @@
   gap: 8px;
   min-height: 48px;
   padding: 10px 4px;
-  color: var(--pc-text-brand);
+  color: var(--pc-text-primary);
+  text-underline-offset: 4px;
+  text-decoration-color: var(--pc-border-strong);
   font-size: 16px;
-  font-weight: 750;
+  font-weight: 660;
 }
 .drop-link svg,
 .mobile-drop-link svg {
@@ -295,9 +296,9 @@
     display: flex;
     min-height: 72px;
     padding: 12px 16px;
-    border: 2px dashed var(--pc-border-strong);
+    border: 1px dashed var(--pc-border-strong);
     border-radius: var(--pc-radius-lg);
-    background: var(--pc-surface-sunken);
+    background: transparent;
     color: var(--pc-text-secondary);
     transition:
       border-color var(--pc-duration-fast) ease,
@@ -581,13 +582,14 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   width: 100%;
-  max-width: 280px;
+  max-width: 336px;
   margin-inline: auto;
 }
 .pairing-keypad button {
-  padding: 16px 0;
-  border: 2px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
+  padding: 14px 0;
+  min-height: 56px;
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-radius-md);
   background: var(--pc-surface);
   color: var(--pc-text-primary);
   cursor: pointer;
@@ -663,7 +665,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 22px 0 -4px;
+  margin: 26px 0 0;
   color: var(--pc-text-brand);
   font-size: 15px;
   font-weight: 780;
@@ -677,63 +679,69 @@
   padding-top: 10px;
 }
 
-/* --- Where a file comes from ----------------------------------------------
-   Two equal tiles. Large enough to hit with a thumb without looking, and
-   labelled with what lives there rather than with a technical source name. */
-
+/* File sources. The illustration and the arrow belong to one button. */
 .source-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
-  gap: 10px;
+  border-top: 1px solid var(--pc-text-primary);
+  margin-top: 8px;
 }
 .source-tile {
   display: grid;
+  gap: 4px;
   align-content: start;
   justify-items: start;
-  gap: 4px;
-  min-height: 128px;
   padding: 16px;
-  border: 1.5px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
+  border: 1px solid var(--pc-border);
   background: var(--pc-surface);
   color: var(--pc-text-primary);
   text-align: start;
   cursor: pointer;
-  transition:
-    border-color var(--pc-duration-fast) ease,
-    background-color var(--pc-duration-fast) ease,
-    transform var(--pc-duration-fast) ease;
+  transition: background-color var(--pc-duration-fast) ease;
 }
-.source-tile:hover {
-  border-color: var(--pc-brand-muted);
+.source-picker .source-tile {
+  grid-template-columns: clamp(54px, 17vw, 80px) minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: clamp(12px, 4vw, 22px);
+  min-height: 110px;
+  padding-block: 18px;
+  padding-inline: 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--pc-border);
+  background: transparent;
+}
+.source-tile:hover:not(:disabled) {
   background: var(--pc-surface-brand-subtle);
 }
-.source-tile:active {
-  transform: translateY(1px);
+.source-tile:active:not(:disabled) {
+  background: var(--pc-surface-brand);
+}
+.source-tile:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 .source-tile__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 10px;
-  border-radius: var(--pc-radius-md);
-  background: var(--pc-surface-brand);
   color: var(--pc-text-brand);
 }
-.source-tile__icon svg {
+.source-tile__arrow {
   width: 24px;
   height: 24px;
 }
+.source-tile:dir(rtl) .source-tile__arrow {
+  transform: scaleX(-1);
+}
 .source-tile__label {
-  font-size: 18px;
-  font-weight: 760;
+  display: block;
+  font-size: clamp(18px, 5.3vw, 22px);
+  font-weight: 730;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 .source-tile__hint {
+  display: block;
+  margin-top: 4px;
   color: var(--pc-text-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.35;
 }
 
@@ -1037,21 +1045,21 @@
   display: grid;
   place-items: center;
   width: clamp(56px, 17vw, 76px);
-  height: clamp(68px, 21vw, 88px);
-  border: 2px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
-  background: var(--pc-surface);
+  height: clamp(54px, 15vw, 66px);
+  border-bottom: 2px solid var(--pc-border-strong);
   color: var(--pc-text-primary);
+  font-family: var(--pc-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
   font-size: clamp(36px, 11vw, 52px);
   line-height: 1;
 }
 .pairing-slot.is-next {
   border-color: var(--pc-brand);
-  box-shadow: 0 0 0 4px var(--pc-surface-brand);
+  border-bottom-width: 4px;
 }
 .pairing-slot.is-filled {
-  border-color: var(--pc-brand-muted);
-  background: var(--pc-surface-brand-subtle);
+  border-color: var(--pc-text-primary);
 }
 
 /* A keypad key gives way under the finger. */

@@ -177,7 +177,7 @@
 }
 
 .visitor-step--active {
-  border-inline-start: 5px solid var(--pc-brand);
+  border-color: var(--pc-brand);
   background: var(--pc-surface);
 }
 
@@ -249,8 +249,7 @@
 }
 
 .visitor-notice--ok {
-  border-inline-start: 5px solid var(--pc-success);
-  background: var(--pc-surface-sunken);
+  background: var(--pc-success-surface);
 }
 
 .visitor-notice--ok svg {
@@ -258,8 +257,7 @@
 }
 
 .visitor-notice--warn {
-  border-inline-start: 5px solid var(--pc-warning);
-  background: var(--pc-surface-sunken);
+  background: var(--pc-warning-surface);
 }
 
 .visitor-notice--warn svg {

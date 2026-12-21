@@ -105,7 +105,7 @@ export default async function HomePage({
           </p>
         </div>
 
-        <figure className="print-entry__beacon">
+        <figure className="print-entry__beacon paper-fold">
           <div className="print-entry__screen" aria-hidden="true">
             <Beacon size="lg" />
             <span className="print-entry__screen-code">
@@ -140,7 +140,7 @@ export default async function HomePage({
             <li className="home-step" key={step.title}>
               <span className="home-step__head">
                 <span className="home-step__number" aria-hidden="true">
-                  {index + 1}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
                 <strong>{step.title}</strong>
               </span>
@@ -155,7 +155,7 @@ export default async function HomePage({
       <section className="home-more" aria-labelledby="home-more-title">
         <h2 id="home-more-title">{text("homeMoreTitle")}</h2>
         <div className="home-capabilities">
-          <section className="home-sheet home-sheet--share" aria-labelledby="home-share">
+          <section className="home-sheet paper-fold home-sheet--share" aria-labelledby="home-share">
             <RouteGlyph from={<Smartphone />} to={<LaptopMinimal />} />
             <h3 id="home-share">{text("homeShareTitle")}</h3>
             <p>{text("homeShareBody")}</p>
@@ -170,7 +170,7 @@ export default async function HomePage({
             </div>
           </section>
 
-          <section className="home-sheet home-sheet--scan" aria-labelledby="home-scan">
+          <section className="home-sheet paper-fold home-sheet--scan" aria-labelledby="home-scan">
             <RouteGlyph from={<Camera />} to={<FileText />} />
             <h3 id="home-scan">{text("homeScanTitle")}</h3>
             <p>{text("homeScanBody")}</p>

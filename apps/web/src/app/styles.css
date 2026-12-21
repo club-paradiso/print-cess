@@ -103,10 +103,7 @@ p {
 
 /* --- Home -----------------------------------------------------------------
    One job per band, in the order a visitor needs them: find the screen and
-   scan it, see the three steps, then the other tools, what happens to a file,
-   and last the entrances for the people who run the service. The three steps
-   are one strip of paper with perforations between them; the same strip
-   appears on the phone and the big screen. */
+   scan it, see the three steps, then the other tools and privacy information. */
 
 .home {
   display: grid;
@@ -121,7 +118,7 @@ p {
   margin: 0;
   color: var(--pc-text-primary);
   font-size: clamp(24px, 4vw, 32px);
-  font-weight: 860;
+  font-weight: 750;
   line-height: 1.2;
   letter-spacing: -0.03em;
 }
@@ -140,7 +137,7 @@ p {
   margin: 0;
   color: var(--pc-text-primary);
   font-size: clamp(34px, 6vw, 60px);
-  font-weight: 880;
+  font-weight: 780;
   line-height: 1.12;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -187,9 +184,8 @@ p {
   gap: 16px;
   min-width: 0;
   margin: 0;
-  padding: 14px;
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
+  position: relative;
+  padding: 14px 30px 14px 14px;
   background: var(--pc-surface);
 }
 .print-entry__screen {
@@ -282,7 +278,6 @@ p {
     justify-items: center;
     gap: 24px;
     padding: 40px 32px 36px;
-    border-radius: var(--pc-radius-xl);
     text-align: center;
   }
   .print-entry__screen {
@@ -309,51 +304,39 @@ p {
   display: grid;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
-  background: var(--pc-surface);
   list-style: none;
+  border-block: 1px solid var(--pc-border);
+  border-top-color: var(--pc-text-primary);
 }
 .home-step {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: clamp(18px, 3vw, 32px);
+  padding-block: clamp(16px, 2vw, 26px);
 }
-.home-step:first-child {
-  background: var(--pc-surface-brand-subtle);
-}
-/* The perforation between steps. */
 .home-step + .home-step {
-  border-top: 2px dashed var(--pc-crimson-200);
+  border-top: 1px solid var(--pc-border);
 }
 .home-step__head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 12px;
 }
 .home-step__number {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--pc-radius-pill);
-  background: var(--pc-surface-inverse);
-  color: var(--pc-text-on-inverse);
-  font-size: 18px;
-  font-weight: 860;
+  color: var(--pc-text-muted);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 660;
+  letter-spacing: -0.04em;
 }
 .home-step:first-child .home-step__number {
-  background: var(--pc-brand);
-  color: var(--pc-text-on-brand);
+  color: var(--pc-brand);
 }
 .home-step strong {
   color: var(--pc-text-primary);
   font-size: clamp(20px, 2.6vw, 24px);
-  font-weight: 860;
+  font-weight: 750;
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
@@ -366,11 +349,11 @@ p {
 }
 @media (min-width: 760px) {
   .home-steps__list {
+    gap: 28px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .home-step + .home-step {
     border-top: 0;
-    border-inline-start: 2px dashed var(--pc-crimson-200);
   }
 }
 
@@ -397,7 +380,7 @@ p {
 }
 
 .home-sheet {
-  --home-fold: 20px;
+  --fold-size: 26px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -405,39 +388,7 @@ p {
   gap: 10px;
   min-width: 0;
   padding: clamp(20px, 3vw, 32px);
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
-  border-start-end-radius: 0;
   background: var(--pc-surface);
-}
-/* The turned-down corner: the page's own background cut out of the sheet, and
-   the fold itself in blush. Two flat triangles, no gradient. */
-.home-sheet::before,
-.home-sheet::after {
-  content: "";
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline-end: -1px;
-  width: var(--home-fold);
-  height: var(--home-fold);
-  pointer-events: none;
-}
-.home-sheet::before {
-  background: var(--pc-background);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-}
-.home-sheet::after {
-  background: var(--pc-surface-brand);
-  border-end-start-radius: 6px;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  box-shadow: inset 1px -1px 0 var(--pc-border);
-}
-[dir="rtl"] .home-sheet::before {
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-[dir="rtl"] .home-sheet::after {
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  box-shadow: inset -1px -1px 0 var(--pc-border);
 }
 .home-sheet .pc-route {
   margin-block-end: 6px;
@@ -609,7 +560,8 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding-block: 2px;
+  padding-block: 2px 14px;
+  border-bottom: 1px solid var(--pc-border);
 }
 .mobile-topbar .pc-wordmark {
   min-width: 0;
@@ -713,21 +665,18 @@ p {
   display: block;
   padding: 12px 14px;
   border: 1px solid;
-  border-inline-start-width: 4px;
   border-radius: var(--pc-radius-sm);
   font-size: 16px !important;
   line-height: 1.5 !important;
 }
 .mobile-file-error {
   border-color: var(--pc-destructive-border);
-  border-inline-start-color: var(--pc-destructive);
   background: var(--pc-destructive-surface);
   color: var(--pc-destructive) !important;
   font-weight: 600;
 }
 .mobile-file-notice {
   border-color: var(--pc-border);
-  border-inline-start-color: var(--pc-brand);
   background: var(--pc-surface);
 }
 
@@ -849,13 +798,9 @@ p {
   padding: 14px 16px;
   border-radius: var(--pc-radius-md);
   background: var(--pc-surface-brand-subtle);
-  box-shadow: inset 4px 0 0 var(--pc-brand);
   color: var(--pc-text-primary);
   font-size: var(--pc-text-body);
   line-height: 1.5;
-}
-[dir="rtl"] .mobile-help__now {
-  box-shadow: inset -4px 0 0 var(--pc-brand);
 }
 .mobile-guide {
   display: grid;
@@ -1096,13 +1041,9 @@ ol.mobile-selected li::before {
   padding: 12px 14px;
   border-radius: var(--pc-radius-md);
   background: var(--pc-surface-brand-subtle);
-  box-shadow: inset 4px 0 0 var(--pc-brand);
   color: var(--pc-text-primary);
   font-size: 16px;
   line-height: 1.45;
-}
-[dir="rtl"] .mobile-reminder {
-  box-shadow: inset -4px 0 0 var(--pc-brand);
 }
 .mobile-spinner {
   width: 52px;
@@ -1491,4 +1432,26 @@ ol.mobile-selected li::before {
 .home-legal a.home-legal__privacy {
   color: var(--pc-text-brand);
   font-weight: 800;
+}
+
+/* Fold a top corner on a large sheet. Its contents stay in normal flow. */
+:where(.paper-fold) {
+  --fold-size: clamp(28px, 4.6vw, 96px);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--fold-size)) 0,
+    100% var(--fold-size),
+    100% 100%,
+    0 100%
+  );
+}
+.paper-fold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold-size);
+  height: var(--fold-size);
+  background: var(--pc-brand);
+  pointer-events: none;
 }

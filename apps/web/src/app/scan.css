@@ -1,7 +1,7 @@
 /* The scanner sits under the shared header's "Scan" label, like Share. */
 .app-section + .scan-composer,
 .app-section + .scan-result {
-  margin-top: 18px;
+  margin-top: 10px;
 }
 
 .scan-composer,
@@ -60,16 +60,15 @@
   align-content: center;
   gap: 18px;
   padding: 28px;
-  border: 2px dashed var(--pc-border-strong);
-  border-radius: var(--pc-radius-lg);
+  border-block: 1px solid var(--pc-border);
   text-align: center;
-  background: var(--pc-surface-sunken);
+  background: transparent;
 }
 
 .scan-empty svg {
-  width: 58px;
-  height: 58px;
-  color: var(--pc-text-brand);
+  width: 108px;
+  height: auto;
+  color: var(--pc-text-primary);
 }
 
 .scan-empty p {
@@ -287,7 +286,7 @@
 .scan-notice {
   margin: 0;
   padding: 12px 14px;
-  border-inline-start: 4px solid var(--pc-destructive);
+  border: 1px solid var(--pc-destructive-border);
   border-radius: var(--pc-radius-sm);
   background: var(--pc-destructive-surface);
   color: var(--pc-destructive);
@@ -295,7 +294,7 @@
 }
 
 .scan-notice {
-  border-inline-start-color: var(--pc-brand);
+  border-color: var(--pc-brand-muted);
   background: var(--pc-surface-brand-subtle);
   color: var(--pc-text-primary);
 }

@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+
+import { PaperArt } from "./paper-art";
 
 export type FileSource = {
-  id: string;
-  icon: ReactNode;
+  id: "photos" | "files";
   label: string;
   hint?: string | undefined;
   onPick: () => void;
@@ -20,11 +21,12 @@ export function SourcePicker({ sources }: { sources: readonly FileSource[] }) {
           onClick={source.onPick}
           disabled={source.disabled}
         >
-          <span className="source-tile__icon" aria-hidden="true">
-            {source.icon}
+          <PaperArt kind={source.id} />
+          <span>
+            <span className="source-tile__label">{source.label}</span>
+            {source.hint ? <span className="source-tile__hint">{source.hint}</span> : null}
           </span>
-          <span className="source-tile__label">{source.label}</span>
-          {source.hint ? <span className="source-tile__hint">{source.hint}</span> : null}
+          <ArrowRight className="source-tile__arrow" aria-hidden="true" />
         </button>
       ))}
     </div>

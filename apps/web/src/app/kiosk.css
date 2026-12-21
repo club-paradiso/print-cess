@@ -1,18 +1,9 @@
-/* The shared display. It is read from a step or two away by somebody who has
-   never seen it before, in a room full of strangers, so it has one job per
-   state: the QR code while waiting, the stage while working, the paper when
-   done.
-
-   The waiting screen reads left to right in the order things happen: where
-   you are ("Start printing here"), the one instruction, the whole visit in
-   three steps, then the code itself on a crimson panel that is the brightest
-   thing in the room. Everything is solid colour; the brand shows in the mark,
-   the panel, and the scan frame around the code. */
-
+/* Public display. Keep the instruction, steps and scannable sheet in one
+   view on a landscape monitor. Smaller screens can scroll. */
 .kiosk-shell {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: clamp(24px, 2.6vw, 48px);
+  padding: clamp(16px, 2.6vh, 36px) clamp(24px, 4.2vw, 96px);
   background: var(--pc-background);
   color: var(--pc-text-primary);
 }
@@ -25,7 +16,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 32px;
-  margin-bottom: clamp(16px, 2.6vh, 36px);
+  padding-bottom: clamp(12px, 2vh, 24px);
+  border-bottom: 1px solid var(--pc-border);
+  margin-bottom: clamp(20px, 3.6vh, 56px);
 }
 .kiosk-header > .pc-wordmark {
   margin: 0;
@@ -75,66 +68,48 @@
   background: var(--pc-border-strong);
 }
 
-/* The main page's links to the other features. Plain chips in the header, so
-   they are easy to find without competing with the QR code for attention. */
+/* Secondary services share a single navigation row. */
 .kiosk-services ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 60px);
   padding: 0;
+  margin: 0;
   list-style: none;
 }
 .kiosk-services a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
   min-height: 48px;
-  padding: 6px 16px 6px 12px;
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-md);
-  background: var(--pc-surface);
   color: var(--pc-text-primary);
   text-decoration: none;
-  transition:
-    border-color var(--pc-duration-fast) ease,
-    background-color var(--pc-duration-fast) ease;
 }
 .kiosk-services a:hover {
-  border-color: var(--pc-brand);
-  background: var(--pc-surface-brand-subtle);
-}
-.kiosk-services a:focus-visible {
-  outline: 3px solid var(--pc-focus-ring);
-  outline-offset: 2px;
+  color: var(--pc-text-brand);
 }
 .kiosk-services svg {
-  flex: none;
   width: 22px;
   height: 22px;
-  color: var(--pc-text-brand);
+  flex: none;
 }
 .kiosk-services strong,
 .kiosk-services small {
   display: block;
-  line-height: 1.2;
 }
 .kiosk-services strong {
-  font-size: clamp(14px, 1.9vh, 17px);
-  font-weight: 750;
+  font-size: clamp(16px, 1.24vw, 24px);
+  letter-spacing: -0.025em;
 }
 .kiosk-services small {
+  margin-top: 2px;
   color: var(--pc-text-muted);
-  /* Read standing at arm's length from the kiosk, so never below 13px. */
-  font-size: clamp(13px, 1.5vh, 15px);
+  font-size: clamp(13px, 1vw, 18px);
 }
-
-/* --- Waiting: the words ------------------------------------------------------ */
-
 .kiosk-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(460px, 0.92fr);
-  gap: clamp(28px, 3.6vw, 64px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 116px);
   align-items: center;
 }
 .kiosk-instructions {
@@ -142,23 +117,21 @@
   align-content: center;
   min-width: 0;
 }
-
-.kiosk-beacon {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: clamp(14px, 2.4vh, 28px);
-}
-.kiosk-beacon .pc-beacon {
-  --pc-beacon-size: clamp(52px, 7vh, 72px);
+.kiosk-title svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  margin-inline-start: 0.24em;
+  stroke-width: 2.3;
+  color: var(--pc-brand);
 }
 .kiosk-title {
   display: grid;
   gap: 0.02em;
   margin: 0;
-  font-size: clamp(40px, min(4vw, 7.4vh), 84px);
-  font-weight: 830;
-  line-height: 1.1;
+  font-size: clamp(36px, min(4.62vw, 8.3vh), 104px);
+  font-weight: 780;
+  line-height: 1.12;
   letter-spacing: -0.05em;
   word-break: keep-all;
 }
@@ -185,139 +158,99 @@
   font-weight: 560;
 }
 
-/* The rotating instruction for the languages that are not permanently on
-   screen. A fixed height keeps a longer language from shifting the layout
-   every few seconds. */
 .kiosk-spotlight {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  min-height: 2.9em;
-  margin: clamp(6px, 1vh, 12px) 0 0;
-  color: var(--pc-text-brand);
-  font-size: clamp(16px, min(1.35vw, 2.4vh), 24px);
-  line-height: 1.4;
+  margin: 0.45em 0 0;
+  font-size: clamp(17px, min(1.5vw, 2.6vh), 28px);
+  color: var(--pc-text-muted);
+  line-height: 1.35;
 }
 .kiosk-spotlight > span {
-  padding: 2px 12px;
-  border-radius: var(--pc-radius-pill);
-  background: var(--pc-surface-brand);
-  font-size: 0.8em;
-  font-weight: 750;
+  margin-inline-end: 0.75em;
+  color: var(--pc-text-secondary);
+  font-size: 0.85em;
+  font-weight: 650;
 }
-
-/* The whole visit, top to bottom. The first step is the one that happens at
-   this screen, so it is the only one drawn as current. */
 .kiosk-steps {
-  display: grid;
-  gap: clamp(8px, 1.2vh, 14px);
-  margin: clamp(14px, 2.4vh, 30px) 0 0;
+  margin: clamp(24px, 6vh, 88px) 0 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--pc-text-primary);
 }
 .kiosk-step {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(12px, 1.2vw, 18px);
-  padding: clamp(10px, 1.5vh, 18px) clamp(14px, 1.4vw, 22px);
-  border: 2px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
-  background: var(--pc-surface);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(16px, 1.8vw, 44px);
+  align-items: baseline;
+  padding-block: clamp(10px, 1.75vh, 24px);
 }
-.kiosk-step.is-current {
-  border-color: var(--pc-brand);
-  background: var(--pc-surface-brand-subtle);
-}
-.kiosk-step__icon {
-  display: grid;
-  place-items: center;
-  width: clamp(44px, 6vh, 60px);
-  height: clamp(44px, 6vh, 60px);
-  border-radius: var(--pc-radius-md);
-  background: var(--pc-surface-brand);
-  color: var(--pc-text-brand);
-}
-.kiosk-step.is-current .kiosk-step__icon {
-  background: var(--pc-brand);
-  color: var(--pc-text-on-brand);
-}
-.kiosk-step__icon svg {
-  width: 55%;
-  height: 55%;
+.kiosk-step + .kiosk-step {
+  border-top: 1px solid var(--pc-border);
 }
 .kiosk-step__number {
-  color: var(--pc-text-muted);
-  font-size: clamp(22px, 3vh, 32px);
-  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  font-weight: 670;
+  font-size: clamp(20px, min(2vw, 3.6vh), 38px);
+  letter-spacing: -0.045em;
+  color: var(--pc-text-muted);
 }
 .kiosk-step.is-current .kiosk-step__number {
   color: var(--pc-brand);
 }
 .kiosk-step strong {
   display: block;
-  color: var(--pc-text-primary);
-  font-size: clamp(19px, min(1.6vw, 2.9vh), 30px);
-  font-weight: 780;
+  font-size: clamp(20px, min(1.7vw, 3.1vh), 34px);
+  font-weight: 720;
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 .kiosk-step small {
   display: block;
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--pc-text-secondary);
-  font-size: clamp(14px, min(1.05vw, 1.9vh), 19px);
+  font-size: clamp(15px, min(1.2vw, 2.2vh), 24px);
   line-height: 1.35;
 }
 .kiosk-step small [lang="en"] {
   color: var(--pc-text-muted);
 }
 
-/* --- Waiting: the code --------------------------------------------------------- */
-
-/* The code lives on a solid crimson panel: the one large block of colour on the
-   screen, so it is what a visitor's eye lands on from across the room. The
-   code itself stays pure ink on white with a quiet zone, which is what a phone
-   camera needs, and it never moves. */
+/* White paper keeps the code's quiet zone free of artwork. The fold is
+   outside the stage and cannot cover the image, even at small sizes. */
 .kiosk-qr {
-  --kiosk-qr-size: min(100%, calc(100vh - 420px), 600px);
+  --kiosk-qr-size: min(100%, 540px);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: clamp(12px, 1.8vh, 20px);
+  gap: clamp(6px, 1vh, 14px);
   min-width: 0;
-  padding: clamp(18px, 2.6vh, 32px);
-  border-radius: calc(var(--pc-radius-xl) + 8px);
-  background: var(--pc-brand);
-  color: var(--pc-text-on-brand);
+  padding: clamp(18px, 3vh, 44px) clamp(20px, 3.4vw, 84px);
+  background: var(--pc-surface);
+  color: var(--pc-text-primary);
 }
 .kiosk-qr__instruction {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   margin: 0;
   text-align: start;
+  max-width: calc(100% - 2 * max(0px, var(--fold-size) - 3.4vw));
 }
-.kiosk-qr__instruction > svg {
-  flex: none;
-  width: clamp(36px, 5vh, 52px);
-  height: clamp(36px, 5vh, 52px);
+.kiosk-qr__instruction .pc-beacon {
+  --pc-beacon-size: clamp(42px, 6vh, 68px);
 }
 .kiosk-qr__instruction strong {
   display: block;
-  font-size: clamp(22px, 3.4vh, 38px);
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: clamp(21px, min(2vw, 3.25vh), 40px);
+  font-weight: 740;
+  line-height: 1.22;
   letter-spacing: -0.035em;
 }
 .kiosk-qr__instruction small {
   display: block;
-  /* The panel is brand crimson, where the muted inverse grey fell to 3.3:1. */
-  color: var(--pc-text-on-brand);
-  font-size: clamp(14px, 1.9vh, 20px);
+  margin-top: 3px;
+  color: var(--pc-text-muted);
+  font-size: clamp(14px, 1.95vh, 22px);
   line-height: 1.3;
 }
 .kiosk-qr__stage {
@@ -331,16 +264,12 @@
   position: relative;
   width: var(--kiosk-qr-size);
   padding: clamp(14px, 2.2vh, 24px);
-  border-radius: var(--pc-radius-xl);
-  background: var(--pc-surface-raised);
-  box-shadow: 0 18px 48px rgb(28 20 21 / 28%);
 }
 .kiosk-qr__frame img,
 .kiosk-qr__loading {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: var(--pc-radius-md);
   background: var(--pc-surface);
 }
 .kiosk-qr__loading {
@@ -363,7 +292,7 @@
 .kiosk-qr__timer {
   display: grid;
   gap: 8px;
-  width: min(100%, 560px);
+  width: min(100%, 500px);
 }
 .kiosk-qr__timer-bar,
 .kiosk-result__timer {
@@ -385,14 +314,22 @@
   transform-origin: left center;
   transition: transform 500ms linear;
 }
+.kiosk-qr__timer-bar {
+  height: 4px;
+  background: var(--pc-surface-sunken);
+  border-radius: 0;
+}
+.kiosk-qr__timer-bar::after {
+  background: var(--pc-brand);
+}
 .kiosk-qr .kiosk-countdown {
-  color: var(--pc-text-on-brand);
+  color: var(--pc-text-secondary);
   font-size: clamp(15px, 1.9vh, 20px);
   text-align: center;
 }
 .kiosk-qr .kiosk-countdown b {
-  margin-left: 8px;
-  color: var(--pc-text-on-brand);
+  margin-inline-start: 8px;
+  color: var(--pc-text-primary);
   font-size: 1.3em;
   font-variant-numeric: tabular-nums;
 }
@@ -404,7 +341,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 28px;
-  margin-top: clamp(14px, 2.2vh, 28px);
+  margin-top: clamp(20px, 3.6vh, 56px);
   padding-top: clamp(12px, 1.8vh, 20px);
   border-top: 1px solid var(--pc-border);
   color: var(--pc-text-secondary);
@@ -430,7 +367,7 @@
   font-weight: 750;
 }
 .kiosk-languages {
-  margin-left: auto !important;
+  margin-inline-start: auto !important;
   color: var(--pc-text-muted);
 }
 
@@ -469,6 +406,84 @@
   }
 }
 
+@media (max-width: 1150px) {
+  .kiosk-header {
+    column-gap: 18px;
+  }
+  .kiosk-services ul {
+    gap: 16px;
+  }
+  .kiosk-services a {
+    gap: 6px;
+  }
+  .kiosk-header > .pc-wordmark > span {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .kiosk-header > .pc-wordmark small {
+    font-size: 12px;
+  }
+  .kiosk-steps {
+    margin-top: 24px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .kiosk-title svg {
+    transform: rotate(90deg);
+  }
+}
+/* Longer translations often take a second line in the header and footer.
+   Reclaim the space between instructions before reducing their size. */
+@media (min-width: 961px) and (max-height: 900px) and (min-aspect-ratio: 1/1) {
+  .kiosk-shell--waiting:not(:lang(ko)) .kiosk-steps {
+    margin-top: 2.4vh;
+  }
+  .kiosk-shell--waiting:not(:lang(ko)) .kiosk-step {
+    padding-block: 1.15vh;
+  }
+  .kiosk-shell--waiting:not(:lang(ko)) .kiosk-header {
+    margin-bottom: 2.5vh;
+  }
+  .kiosk-shell--waiting:not(:lang(ko)) .kiosk-footer {
+    margin-top: 2vh;
+  }
+  .kiosk-title--translated {
+    font-size: clamp(29px, min(3.4vw, 5.4vh), 46px);
+  }
+}
+@media (min-width: 961px) and (max-width: 1150px) and (min-aspect-ratio: 1/1) {
+  /* Wrap long service names within their own link instead of dropping the
+     whole navigation bar to a new line and shrinking the QR stage. */
+  .kiosk-header:not(:has(.kiosk-availability)) {
+    flex-wrap: nowrap;
+  }
+  .kiosk-services li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .kiosk-services svg {
+    display: none;
+  }
+  .kiosk-services strong {
+    font-size: 15px;
+  }
+  .kiosk-qr {
+    padding: 16px 20px;
+  }
+  .kiosk-qr__instruction {
+    max-width: calc(100% - 54px);
+    gap: 8px;
+  }
+  .kiosk-qr__instruction strong {
+    font-size: 19px;
+  }
+  .kiosk-footer {
+    gap: 6px 18px;
+  }
+  .kiosk-step small {
+    line-height: 1.25;
+  }
+}
 /* A portrait display (a totem, or a monitor turned on its side) stacks the
    words above the code and lets the code grow with the width it now has. */
 @media (min-width: 621px) and (max-aspect-ratio: 1/1) {
@@ -538,7 +553,7 @@
   margin: 0;
   color: var(--pc-text-primary);
   font-size: clamp(36px, 6.6vh, 76px);
-  font-weight: 830;
+  font-weight: 780;
   line-height: 1.15;
   letter-spacing: -0.045em;
   word-break: keep-all;
@@ -738,7 +753,7 @@
   margin: 4px 0 0;
   color: var(--pc-text-primary);
   font-size: clamp(48px, min(6vw, 9vh), 100px);
-  font-weight: 830;
+  font-weight: 780;
   line-height: 1.1;
   letter-spacing: -0.05em;
 }
@@ -905,8 +920,11 @@
   .kiosk-qr {
     --kiosk-qr-size: min(78vw, 560px);
   }
+  .kiosk-title svg {
+    transform: rotate(90deg);
+  }
   .kiosk-title {
-    font-size: clamp(34px, 8vw, 72px);
+    font-size: clamp(30px, 7.9vw, 72px);
   }
   .kiosk-result__actions {
     flex-direction: column;
@@ -926,31 +944,74 @@
     align-items: flex-start;
     gap: 3px;
   }
+  .kiosk-header > .pc-wordmark strong {
+    font-size: 22px;
+  }
+  .kiosk-header > .pc-wordmark .pc-mark {
+    width: 32px;
+    height: 32px;
+  }
   .kiosk-header > .pc-wordmark small {
-    font-size: 14px;
+    font-size: 12px;
+  }
+  .kiosk-header {
+    column-gap: 6px;
   }
   .kiosk-services {
     width: 100%;
   }
   .kiosk-services ul {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .kiosk-services li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
   .kiosk-services a {
-    width: 100%;
-    box-sizing: border-box;
+    justify-content: center;
+    text-align: center;
+  }
+  .kiosk-services svg {
+    display: none;
+  }
+  .kiosk-services strong {
+    font-size: 15px;
+  }
+  .kiosk-services small {
+    font-size: 12px;
+  }
+  /* From the phone's "이용 화면" link, bring the code into view before
+     the instructions for the later steps. Keep the controls in DOM order. */
+  .kiosk-layout {
+    gap: 0;
+  }
+  .kiosk-instructions {
+    display: contents;
+  }
+  .kiosk-english {
+    font-size: clamp(15px, 4.3vw, 20px);
+  }
+  .kiosk-spotlight {
+    font-size: 16px;
+  }
+  .kiosk-qr {
+    margin-top: 20px;
+  }
+  .kiosk-steps {
+    order: 1;
   }
   .kiosk-title > span {
     white-space: normal;
   }
-  .kiosk-step {
-    grid-template-columns: auto minmax(0, 1fr);
+
+  .kiosk-qr__instruction {
+    max-width: 100%;
+    padding-right: 14px;
+    gap: 8px;
   }
-  .kiosk-step__number {
-    display: none;
+  .kiosk-qr__instruction strong {
+    font-size: clamp(16px, 4.7vw, 21px);
+  }
+  .kiosk-qr__instruction small {
+    font-size: 13px;
   }
   .kiosk-qr {
     padding: 16px;
@@ -959,7 +1020,7 @@
     width: 100%;
   }
   .kiosk-languages {
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
   }
   .kiosk-journey {
     grid-template-columns: repeat(2, minmax(0, 1fr));
