@@ -31,7 +31,7 @@ test("the hero explains Print-cess and plays two muted films", async ({ page }) 
   await expect(page.getByRole("link", { name: /사용 방법 보기/u })).toHaveAttribute("href", "#how");
   await expect(page.getByText(/개발·시연 단계/u)).toHaveCount(0);
 
-  const videos = page.locator("video");
+  const videos = page.locator("video[data-ready]");
   await expect(videos).toHaveCount(2);
   for (let index = 0; index < 2; index += 1) {
     await expect(videos.nth(index)).toHaveJSProperty("muted", true);
@@ -122,7 +122,7 @@ test("the tabs show one feature at a time, each with a real link", async ({ page
   await page.goto("/promo#more");
   const tabs = page.getByRole("tablist");
   for (const [tab, link, path] of [
-    ["인쇄", /QR 연결 안내 열기/u, "/start"],
+    ["인쇄", /QR 연결 안내 열기/u, "#how"],
     ["공유", /파일 보내기 열기/u, "/send"],
     ["스캔", /문서 스캔하기/u, "/scan"],
   ] as const) {
@@ -169,7 +169,7 @@ test("the FAQ answers in place", async ({ page }) => {
 });
 
 test("every product page is untouched and carries no promo media", async ({ page }) => {
-  for (const path of ["/", "/start", "/kiosk", "/send", "/receive", "/scan"]) {
+  for (const path of ["/", "/kiosk", "/send", "/receive", "/scan"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.locator("video[src^='/promo/']"), path).toHaveCount(0);

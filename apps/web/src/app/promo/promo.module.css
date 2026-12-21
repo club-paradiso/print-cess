@@ -384,7 +384,7 @@
   clip-path: polygon(0 0, 100% 100%, 0 100%);
   background: var(--pc-brand);
 }
-.sectionHead h2 {
+.sectionHead :is(h1, h2) {
   margin-top: 14px;
   font-size: var(--fs-h2);
   font-weight: 800;
@@ -1877,7 +1877,7 @@ details[open] > summary .faqToggle::after {
   .split {
     gap: 24px;
   }
-  .sectionHead h2 {
+  .sectionHead :is(h1, h2) {
     font-size: clamp(1.6rem, 5.5vw, 2.35rem);
     line-height: 1.25;
   }
@@ -2050,7 +2050,7 @@ details[open] > summary .faqToggle::after {
 .view:not([data-view="home"]) > .section:first-child {
   padding-top: clamp(40px, 6vw, 88px);
 }
-.view .sectionHead h2 {
+.view .sectionHead :is(h1, h2) {
   text-wrap: balance;
 }
 .statementBand {

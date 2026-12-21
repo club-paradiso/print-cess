@@ -31,52 +31,12 @@ async function expectAccessible(page: Page): Promise<void> {
   expect(results.violations).toEqual([]);
 }
 
-test("@viewport the home leads with Print and keeps Share, Scan and workplaces below it", async ({
-  page,
-}) => {
+test("@viewport the retired start route opens the consolidated guide", async ({ page }) => {
   await page.goto("/start");
-
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Here to print?");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "How printing works",
-    "More you can do here",
-    "At work or on a public computer",
-  ]);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Share", "Scan"]);
-  // Printing begins at the Print-cess screen's QR code, so the print section
-  // links nowhere. Its two buttons only open sheets on this page.
-  const print = page.getByRole("region", { name: "Here to print?" });
-  await expect(print.getByRole("link")).toHaveCount(0);
-  await expect(print.getByRole("button")).toHaveText(["Scan QR code", "I can't find the screen"]);
-  await expect(print.getByRole("list", { name: "How printing works" })).toHaveCount(0);
-  await expect(print.locator("[data-beacon]").first()).toBeVisible();
-
-  // Print must visibly outweigh the two tools beneath it.
-  const printBox = await print.boundingBox();
-  const shareBox = await page.getByRole("region", { name: "Share" }).boundingBox();
-  expect(printBox).not.toBeNull();
-  expect(shareBox).not.toBeNull();
-  expect(printBox!.height).toBeGreaterThan(shareBox!.height);
-  expect(printBox!.y).toBeLessThan(shareBox!.y);
-
-  await expect(page.getByRole("link", { name: "Choose files to send" })).toHaveAttribute(
-    "href",
-    "/send",
-  );
-  await expect(page.getByRole("link", { name: "Receive files with a code" })).toHaveAttribute(
-    "href",
-    "/receive",
-  );
-  await expect(page.getByRole("link", { name: "Scan a document" })).toHaveAttribute(
-    "href",
-    "/scan",
-  );
-  const workplace = page.getByRole("navigation", { name: "At work or on a public computer" });
-  await expect(workplace.getByRole("link", { name: "Work computer" })).toHaveAttribute(
-    "href",
-    "#environment",
-  );
-
+  await expect(page).toHaveURL(/\/promo#how$/u);
+  await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I can't find the screen" })).toBeVisible();
+  await expect(page.locator('a[href="/start"]')).toHaveCount(0);
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
 });
@@ -84,7 +44,7 @@ test("@viewport the home leads with Print and keeps Share, Scan and workplaces b
 test("@viewport the rescue sheet shows the three things to find and keeps the scan button", async ({
   page,
 }) => {
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "I can't find the screen" }).click();
 
   const sheet = page.getByRole("dialog", { name: "Finding the screen" });
@@ -134,7 +94,7 @@ async function installFakeScanner(page: Page): Promise<void> {
 
 test("scanning from the home page opens a real Print-cess session code", async ({ page }) => {
   await installFakeScanner(page);
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "Scan QR code" }).click();
   await expect(
     page.getByRole("dialog", { name: "Point at the QR code on the screen" }),
@@ -152,7 +112,7 @@ test("scanning from the home page opens a real Print-cess session code", async (
 
 test("scanning a QR code that is not a Print-cess session goes nowhere", async ({ page }) => {
   await installFakeScanner(page);
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "Scan QR code" }).click();
 
   for (const foreign of [
@@ -164,7 +124,7 @@ test("scanning a QR code that is not a Print-cess session goes nowhere", async (
       (window as unknown as { __qr: string }).__qr = value;
     }, foreign);
     await expect(page.getByText("That QR code isn't for printing here.")).toBeVisible();
-    await expect(page).toHaveURL(/\/start$/u);
+    await expect(page).toHaveURL(/\/promo#how$/u);
   }
 });
 
@@ -208,7 +168,7 @@ test("@viewport a browser without BarcodeDetector scans through the jsQR fallbac
     const scope = window as unknown as { __qr?: string; jsQR: unknown };
     scope.jsQR = () => (scope.__qr ? { data: scope.__qr } : null);
   });
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "Scan QR code" }).click();
   await expect(
     page.getByRole("dialog", { name: "Point at the QR code on the screen" }),
@@ -232,7 +192,7 @@ test("@viewport a browser that cannot scan says so and points to the phone's cam
   // case left where this page cannot read a QR code.
   await installFakeCamera(page);
   await page.route("**/npm/jsqr@*/**", (route) => route.abort());
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "Scan QR code" }).click();
 
   await expect(page.getByText(/can't scan QR codes here/u)).toBeVisible();
@@ -293,7 +253,7 @@ test("a refused camera permission is explained instead of left blank", async ({ 
     navigator.mediaDevices.getUserMedia = () =>
       Promise.reject(new DOMException("denied", "NotAllowedError"));
   });
-  await page.goto("/start");
+  await page.goto("/promo#how");
   await page.getByRole("button", { name: "Scan QR code" }).click();
 
   await expect(page.getByText(/The camera is blocked/u)).toBeVisible();
@@ -312,11 +272,9 @@ test("@viewport on a small phone in Korean, scanning needs no scrolling", async 
       viewport,
     });
     const page = await context.newPage();
-    await page.goto("/start");
+    await page.goto("/promo#how");
 
-    // The kiosk link is for whoever runs a station and lives in the workplace
-    // links at the foot of the page (docs/PRINT_FIRST_ENTRY.md); only the
-    // visitor's first action has to clear the fold.
+    // Keep the scan action visible on the consolidated guide without scrolling.
     const scan = page.getByRole("button", { name: "QR 코드 찍기" }).first();
     await expect(scan).toBeVisible();
     const box = await scan.boundingBox();
@@ -336,10 +294,11 @@ test("@viewport the home reads right to left in Arabic without overflowing", asy
     viewport: { width: 320, height: 720 },
   });
   const page = await context.newPage();
-  await page.goto("/start");
+  await page.goto("/promo#how");
 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("جئت للطباعة؟");
+  await expect(page.locator(".print-guide-actions")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".print-guide-actions")).toHaveAttribute("lang", "ar");
   await expectNoSidewaysScroll(page);
   await context.close();
 });
@@ -365,10 +324,9 @@ test("@viewport sending and receiving are two sides of one Share capability", as
   await page.getByRole("link", { name: "Send files" }).click();
   await expect(page).toHaveURL(/\/send$/u);
 
-  // The name in the header always leads to the visitor's guide, never to the
-  // shared display at the root.
+  // The brand returns to the consolidated mobile landing.
   await page.getByRole("link", { name: "Print-cess by Club Paradiso" }).click();
-  await expect(page).toHaveURL(/\/start$/u);
+  await expect(page).toHaveURL(/\/promo$/u);
 });
 
 test("a failed code offers to try again rather than an input that no longer exists", async ({

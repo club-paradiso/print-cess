@@ -5,6 +5,9 @@ import QRCode from "qrcode";
 
 import { Wordmark } from "@print-cess/ui";
 
+import { PrintGuideActions } from "@/components/home/print-guide-actions";
+import { EnvironmentStatus } from "@/components/home/environment-status";
+import { requestLocale } from "@/lib/request-locale";
 import { KIOSK_VIEW_ONCE_PATH } from "@/lib/phone-at-kiosk";
 import { QR_COLORS } from "@/lib/qr-style";
 import { isBrowserKioskEnabled } from "@/server/demo";
@@ -40,20 +43,23 @@ function SectionHead({
   kicker,
   title,
   id,
+  topLevel = false,
   children,
 }: {
   kicker: string;
   title: string;
   id: string;
+  topLevel?: boolean;
   children?: React.ReactNode;
 }) {
+  const Heading = topLevel ? "h1" : "h2";
   return (
     <header className={styles.sectionHead}>
       <p className={styles.kicker}>
         <span className={styles.kickerDot} aria-hidden="true" />
         {kicker}
       </p>
-      <h2 id={id}>{title}</h2>
+      <Heading id={id}>{title}</Heading>
       {children ? <div className={styles.lede}>{children}</div> : null}
     </header>
   );
@@ -82,7 +88,9 @@ function ViewPanel({
 
 export default async function PromoPage() {
   const config = supportConfig();
+  const locale = await requestLocale();
   const kioskAvailable = process.env.NODE_ENV !== "production" || isBrowserKioskEnabled();
+  const entryHref = kioskAvailable ? KIOSK_VIEW_ONCE_PATH : "#more";
   const tossQr = config.toss
     ? await QRCode.toDataURL(config.toss, { margin: 1, width: 264, color: QR_COLORS })
     : undefined;
@@ -100,9 +108,9 @@ export default async function PromoPage() {
           </a>
           <PromoTabs />
           <div className={styles.headerActions}>
-            <Link className={styles.headerCta} href={KIOSK_VIEW_ONCE_PATH}>
+            <a className={styles.headerCta} href={entryHref}>
               {nav.start}
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -123,10 +131,10 @@ export default async function PromoPage() {
               </p>
               <p className={styles.heroGloss}>{hero.gloss}</p>
               <div className={styles.heroActions}>
-                <Link className={styles.primary} href={KIOSK_VIEW_ONCE_PATH}>
+                <a className={styles.primary} href={entryHref}>
                   {hero.secondaryCta}
                   <ArrowRight aria-hidden="true" size={20} />
-                </Link>
+                </a>
                 <a className={styles.secondary} href="#how">
                   {hero.cta}
                 </a>
@@ -206,9 +214,10 @@ export default async function PromoPage() {
         <ViewPanel view="how" label="사용 방법">
           <section id={how.id} className={styles.section} aria-labelledby="how-title">
             <div className={styles.container}>
-              <SectionHead kicker="사용 방법" title={how.title} id="how-title">
+              <SectionHead kicker="사용 방법" title={how.title} id="how-title" topLevel>
                 <p>{how.lead}</p>
               </SectionHead>
+              <PrintGuideActions locale={locale} />
               <div className={styles.statementBand}>
                 <StatementLine id="statement-title" words={statement.words} />
                 <ul className={styles.facts}>
@@ -232,9 +241,9 @@ export default async function PromoPage() {
                       {how.tryKiosk}
                     </Link>
                   ) : null}
-                  <Link className={styles.filmGlass} href={KIOSK_VIEW_ONCE_PATH}>
+                  <a className={styles.filmGlass} href={entryHref}>
                     {how.tryStart}
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
@@ -248,10 +257,11 @@ export default async function PromoPage() {
             aria-labelledby="more-title"
           >
             <div className={styles.container}>
-              <SectionHead kicker="기능" title={more.title} id="more-title">
+              <SectionHead kicker="기능" title={more.title} id="more-title" topLevel>
                 <p>{more.lead}</p>
               </SectionHead>
               <MoreTabs />
+              <EnvironmentStatus locale="ko" />
             </div>
           </section>
         </ViewPanel>
@@ -264,7 +274,7 @@ export default async function PromoPage() {
           >
             <div className={`${styles.container} ${styles.split}`}>
               <div>
-                <SectionHead kicker="개인정보" title={trust.privacyTitle} id="privacy-title">
+                <SectionHead kicker="개인정보" title={trust.privacyTitle} id="privacy-title" topLevel>
                   <p>{trust.privacyLead}</p>
                 </SectionHead>
                 <p className={styles.privacyCaveat}>{trust.privacyCaveat}</p>
