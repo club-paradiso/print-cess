@@ -26,7 +26,7 @@ describe("isNonDesktopRequest", () => {
     ["Android tablet without Mobile token", ANDROID_TABLET],
     ["iPad", IPAD],
     ["Firefox for Android", "Mozilla/5.0 (Android 15; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0"],
-  ])("identifies %s as mobile for the promotional landing", (_name, agent) => {
+  ])("identifies %s as mobile for the print tools", (_name, agent) => {
     expect(isNonDesktopRequest(headers({ "user-agent": agent }))).toBe(true);
   });
 
@@ -65,10 +65,10 @@ describe("decideRoot", () => {
   const pinnedTablet = headers({ "user-agent": ANDROID_TABLET, cookie: "pc_kiosk=1" });
   const params = (query = "") => new URLSearchParams(query);
 
-  it("sends phones and tablets to /promo while keeping a desktop on /", () => {
+  it("sends phones and tablets to /print while keeping a desktop on /", () => {
     for (const device of [phone, tablet, ipad]) {
       expect(decideRoot({ searchParams: params(), headers: device })).toEqual({
-        kind: "phone-promo",
+        kind: "phone-print",
       });
     }
     expect(decideRoot({ searchParams: params(), headers: pc })).toEqual({ kind: "kiosk" });
@@ -86,7 +86,7 @@ describe("decideRoot", () => {
 
   it("unpins with ?kiosk=0 and redirects the newly unpinned tablet", () => {
     expect(decideRoot({ searchParams: params("kiosk=0"), headers: pinnedTablet })).toEqual({
-      kind: "phone-promo",
+      kind: "phone-print",
       pin: "clear",
     });
     expect(decideRoot({ searchParams: params("kiosk=0"), headers: pc })).toEqual({
@@ -95,12 +95,12 @@ describe("decideRoot", () => {
     });
   });
 
-  it("shows the kiosk once with ?view=kiosk without pinning", () => {
-    for (const device of [phone, tablet, ipad]) {
-      expect(decideRoot({ searchParams: params("view=kiosk"), headers: device })).toEqual({
-        kind: "kiosk",
-      });
+  it("checks the device even on the public kiosk link", () => {
+    const searchParams = params("view=kiosk");
+    for (const device of [phone, tablet, ipad, pinnedTablet]) {
+      expect(decideRoot({ searchParams, headers: device })).toEqual({ kind: "phone-print" });
     }
+    expect(decideRoot({ searchParams, headers: pc })).toEqual({ kind: "kiosk" });
   });
 });
 

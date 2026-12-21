@@ -1,12 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, test, type Browser } from "@playwright/test";
 
-// The root address is the big screen beside the printer. Phones and tablets
-// are sent to the promo, can enter the service, and can still view the kiosk.
-// Each phone is emulated here rather than through the `iphone` and `android`
-// projects, because the desktop project runs every test too and must see the
-// kiosk at "/".
-
 const PHONES = {
   iPhone: devices["iPhone 15"],
   Android: devices["Pixel 7"],
@@ -22,37 +16,21 @@ async function phonePage(browser: Browser, phone: keyof typeof PHONES) {
 }
 
 for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
-  test(`${phone}: opening the kiosk address lands on the promo and can enter the service`, async ({
-    browser,
-  }) => {
+  test(`${phone}: public links open only the print tools`, async ({ browser }) => {
     const { context, page } = await phonePage(browser, phone);
-    await page.goto("/");
+    for (const path of ["/", "/?view=kiosk"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/print$/u);
+      await expect(page.locator(".kiosk-qr, video")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
+    }
 
-    await expect(page).toHaveURL(/\/promo$/u);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page
-      .locator("section[aria-labelledby='hero-title']")
-      .getByRole("link", { name: "이용 화면 열기", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/\?view=kiosk$/u);
-    await expect(page.locator(".kiosk-qr")).toBeVisible();
-    await page.goBack();
-    await expect(page).toHaveURL(/\/promo$/u);
-
-    // Nothing sideways, and the page still passes the automated checks.
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
-
-    // The way back shows the big screen once, without pinning the phone.
-    await page.goto("/?view=kiosk");
-    await expect(page).toHaveURL(/\/\?view=kiosk$/u);
-    await expect(page.locator(".kiosk-qr")).toBeVisible();
-    await page.goto("/");
-    await expect(page).toHaveURL(/\/promo$/u);
     await context.close();
   });
 }
@@ -66,10 +44,10 @@ test("a touch station pinned with ?kiosk=1 keeps the kiosk until unpinned", asyn
   await expect(page.locator(".kiosk-qr")).toBeVisible();
 
   await page.goto("/?kiosk=0");
-  await expect(page).toHaveURL(/\/promo\?kiosk=0$/u);
+  await expect(page).toHaveURL(/\/print\?kiosk=0$/u);
   expect((await context.cookies()).some((cookie) => cookie.name === "pc_kiosk")).toBe(false);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/promo$/u);
+  await expect(page).toHaveURL(/\/print$/u);
   await context.close();
 });
 
@@ -87,11 +65,11 @@ test("a phone hiding behind a desktop user agent is caught by its screen", async
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveURL(/\/promo$/u);
+  await expect(page).toHaveURL(/\/print$/u);
   await context.close();
 });
 
-test("an iPad mini in portrait (desktop user agent, touch) opens the promo", async ({
+test("an iPad mini in portrait (desktop user agent, touch) opens the print tools", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -107,7 +85,7 @@ test("an iPad mini in portrait (desktop user agent, touch) opens the promo", asy
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveURL(/\/promo$/u);
+  await expect(page).toHaveURL(/\/print$/u);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await context.close();
 });
@@ -116,21 +94,20 @@ test("a desktop browser keeps the kiosk at the root address", async ({ page }) =
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
   await expect(page.locator(".kiosk-qr")).toBeVisible();
+  await page.goto("/?view=kiosk");
+  await expect(page.locator(".kiosk-qr")).toBeVisible();
 });
 
-test("phone promo entry keeps query, reload, service entry and browser back", async ({
-  browser,
-}) => {
+test("mobile print entry keeps the query through reload and back", async ({ browser }) => {
   const { context, page } = await phonePage(browser, "iPhone");
-  await page.goto("/?utm_source=review&tag=one&tag=two#how");
-  await expect(page).toHaveURL(/\/promo\?utm_source=review&tag=one&tag=two#how$/u);
+  await page.goto("/?view=kiosk&tag=one&tag=two#environment");
+  const target = /\/print\?tag=one&tag=two#environment$/u;
+  await expect(page).toHaveURL(target);
   await page.reload();
-  await expect(page).toHaveURL(/\/promo\?utm_source=review&tag=one&tag=two#how$/u);
-  // #how opens the 사용 방법 tab, so enter the service from that view's own link.
-  await expect(page.locator("#how")).toBeVisible();
-  await page.locator("#how").getByRole("link", { name: "이용 화면 열기" }).click();
-  await expect(page).toHaveURL(/\/\?view=kiosk$/u);
+  await expect(page).toHaveURL(target);
+  await page.locator('a[href="/send"]').click();
+  await expect(page).toHaveURL(/\/send$/u);
   await page.goBack();
-  await expect(page).toHaveURL(/\/promo\?utm_source=review&tag=one&tag=two#how$/u);
+  await expect(page).toHaveURL(target);
   await context.close();
 });

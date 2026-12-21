@@ -98,6 +98,23 @@ p {
 
 /* --- Consolidated print guide --------------------------------------------- */
 
+.print-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.print-policies {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.print-policies a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pc-text-secondary);
+  font-size: 14px;
+}
 .print-guide-actions {
   display: grid;
   gap: 12px;

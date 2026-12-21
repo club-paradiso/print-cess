@@ -1,16 +1,15 @@
 /**
  * The root route is a printer-side kiosk. Phones and tablets visiting it are
- * sent to /promo instead, where they can learn about Print-cess.
+ * sent to /print instead, where they can scan a printer QR code.
  *
  * This decision applies only to /. Session, transfer, scanner and API routes
- * must remain available on handheld devices. An explicitly pinned kiosk or
- * ?view=kiosk is never redirected, including a touchscreen station.
+ * must remain available on handheld devices. Only a station pin can skip the
+ * device check, and the public ?view=kiosk link always checks the device.
  */
 
 export const KIOSK_PIN_COOKIE = "pc_kiosk";
 export const KIOSK_PIN_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
-export const PHONE_PROMO_PATH = "/promo";
-export const KIOSK_VIEW_ONCE_PATH = "/?view=kiosk";
+export const PHONE_PRINT_PATH = "/print";
 
 /**
  * A client-side second look for iPadOS desktop-style user agents and browsers
@@ -50,7 +49,7 @@ export function hasKioskPin(cookieHeader: string | null | undefined): boolean {
 }
 
 export type RootDecision =
-  { kind: "kiosk"; pin?: "set" | "clear" } | { kind: "phone-promo"; pin?: "clear" };
+  { kind: "kiosk"; pin?: "set" | "clear" } | { kind: "phone-print"; pin?: "clear" };
 
 /** What the root address should do for this request. */
 export function decideRoot(input: {
@@ -59,10 +58,12 @@ export function decideRoot(input: {
 }): RootDecision {
   const { searchParams, headers } = input;
   const kiosk = searchParams.get("kiosk");
-  if (kiosk === "1") return { kind: "kiosk", pin: "set" };
   const clear = kiosk === "0" ? ({ pin: "clear" } as const) : {};
-  if (searchParams.get("view") === "kiosk") return { kind: "kiosk", ...clear };
-  if (kiosk !== "0" && hasKioskPin(headers.get("cookie"))) return { kind: "kiosk" };
-  if (isNonDesktopRequest(headers)) return { kind: "phone-promo", ...clear };
+  const publicView = searchParams.getAll("view").includes("kiosk");
+  const pinned = kiosk === "1" || (kiosk !== "0" && hasKioskPin(headers.get("cookie")));
+  if ((publicView || !pinned) && isNonDesktopRequest(headers)) {
+    return { kind: "phone-print", ...clear };
+  }
+  if (kiosk === "1") return { kind: "kiosk", pin: "set" };
   return { kind: "kiosk", ...clear };
 }

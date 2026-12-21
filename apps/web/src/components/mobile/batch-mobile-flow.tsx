@@ -852,7 +852,7 @@ export function BatchMobileFlow({
           icon={errorKey === "printOutcomeUnknown" ? "info" : "error"}
           title={text(errorKey)}
           body={errorKey === "printOutcomeUnknown" ? text("printOutcomeUnknownBody") : ""}
-          link={{ href: "/promo", label: copy.startOver }}
+          link={{ href: "/print", label: copy.startOver }}
         />
       ) : null}
       <HelpSheet

@@ -21,7 +21,7 @@ export function AppTopbar({
   return (
     <>
       <div className="mobile-topbar">
-        <Link className="app-topbar__home" href="/promo">
+        <Link className="app-topbar__home" href="/print">
           <Wordmark compact />
         </Link>
         <LanguagePicker locale={locale} onChange={onLocaleChange} label={languageLabel} />

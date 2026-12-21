@@ -7,7 +7,7 @@ import { isRightToLeft } from "@print-cess/i18n";
 
 import { requestLocale } from "@/lib/request-locale";
 
-import "./promo/pretendard.css";
+import "./pretendard.css";
 import "@print-cess/ui/styles.css";
 import "./styles.css";
 import "./kiosk.css";

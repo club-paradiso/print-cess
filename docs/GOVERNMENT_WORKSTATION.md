@@ -2,7 +2,7 @@
 
 Print-cess can be used from a managed government or public-sector Windows workstation through the normal web application. The workstation flow is intentionally browser-only: it does not require a desktop installation, browser extension, local administrator rights, USB access, ActiveX, or a dedicated kiosk runtime.
 
-The shared print screen lives at `/` and `/kiosk`. Phones and tablets opening `/` are directed to `/promo`, unless explicitly opted into the kiosk. The visitor guide is consolidated at `/promo#how`, and environment diagnostics are at `/promo#environment`. Legacy `/start` bookmarks redirect to the consolidated guide; `/workstation` redirects to `/`. If the browser kiosk is disabled in production, `/` redirects to `/promo` and `/kiosk` returns 404.
+Desktop visitors use `/` or `/kiosk`. Phones and tablets open `/print` from `/`, including the public `/?view=kiosk` link. A dedicated touch station can still pin the root with `/?kiosk=1`. Old `/start` bookmarks open `/print`, and `/workstation` redirects to `/`. With the browser kiosk disabled in production, `/` opens `/print` and `/kiosk` returns 404.
 
 ## Supported operating model
 
@@ -11,7 +11,7 @@ Two directions are supported:
 1. Phone to work computer: create a transfer on `/send` from the phone, then enter the four digits and shape it shows on `/receive` from the managed computer, or paste the transfer link there. Neither needs a camera.
 2. Work computer to phone: create a transfer on `/send` from the managed computer, then open it on the phone by QR code, the four digits and shape, or the transfer link.
 
-The kiosk at `/` and the feature guide at `/promo#more` expose Share and Scan; the optional environment diagnostics at `/promo#environment` are available for any device.
+The kiosk at `/` and the print tools at `/print` expose Share and Scan; the optional environment diagnostics at `/print#environment` are available for any device.
 
 The home page provides an optional environment check before the user starts. The required capabilities are:
 
@@ -70,7 +70,7 @@ A green application CI build is not proof that a specific managed image is usabl
 
 Minimum acceptance evidence should include:
 
-- `/` loads over HTTPS, the environment check opens at `/promo#environment`, and legacy `/workstation` and `/start` bookmarks redirect without loops;
+- `/` loads over HTTPS, the environment check opens at `/print#environment`, and legacy `/workstation` and `/start` bookmarks redirect without loops;
 - the readiness panel reports HTTPS, Web Crypto, File API support, and a reachable Print-cess server;
 - the browser's network log shows part uploads and downloads going to `/relay/blob/...` on the Print-cess origin, with no request to the storage host;
 - a synthetic non-sensitive file can be sent from phone to workstation;

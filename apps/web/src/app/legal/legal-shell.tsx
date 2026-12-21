@@ -7,8 +7,6 @@ import { Wordmark } from "@print-cess/ui";
 import { LEGAL_EFFECTIVE_DATE } from "./legal-config";
 import styles from "./legal.module.css";
 
-import "../promo/pretendard.css";
-
 export const LEGAL_DOCUMENTS = [
   {
     href: "/legal/privacy",
@@ -65,12 +63,12 @@ export function LegalShell({
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link href="/promo" className={styles.brand} aria-label="Print-cess 소개 페이지로">
+          <Link href="/print" className={styles.brand} aria-label="Print-cess 처음으로">
             <Wordmark compact />
           </Link>
-          <Link className={styles.back} href={current === "/legal" ? "/promo" : "/legal"}>
+          <Link className={styles.back} href={current === "/legal" ? "/print" : "/legal"}>
             <ArrowLeft aria-hidden="true" size={18} />
-            {current === "/legal" ? "소개 페이지" : "법적 고지 목록"}
+            {current === "/legal" ? "처음으로" : "법적 고지 목록"}
           </Link>
         </div>
       </header>

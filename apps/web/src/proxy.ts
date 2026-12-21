@@ -6,7 +6,7 @@ import {
   decideRoot,
   KIOSK_PIN_COOKIE,
   KIOSK_PIN_MAX_AGE_SECONDS,
-  PHONE_PROMO_PATH,
+  PHONE_PRINT_PATH,
 } from "./lib/phone-at-kiosk";
 
 const OCR_ASSET_ORIGINS = ["https://cdn.jsdelivr.net", "https://tessdata.projectnaptha.com"];
@@ -77,9 +77,10 @@ export function proxy(request: NextRequest) {
       ? decideRoot({ searchParams: request.nextUrl.searchParams, headers: request.headers })
       : undefined;
 
-  if (decision?.kind === "phone-promo") {
+  if (decision?.kind === "phone-print") {
     const destination = request.nextUrl.clone();
-    destination.pathname = PHONE_PROMO_PATH;
+    destination.pathname = PHONE_PRINT_PATH;
+    destination.searchParams.delete("view", "kiosk");
     const redirect = NextResponse.redirect(destination);
     if (decision.pin === "clear") redirect.cookies.delete(KIOSK_PIN_COOKIE);
     return redirect;
