@@ -41,6 +41,15 @@ describe("prepareSelection", () => {
     expect(() => prepareSelection(files)).toThrow(/dropTooManyFiles/u);
   });
 
+  it("does not send an empty placeholder from a cloud gallery as a photo", () => {
+    for (const file of [
+      fakeFile("IMG_0001.HEIC", 0),
+      new File([], "image", { type: "image/jpeg" }),
+    ]) {
+      expect(() => prepareSelection([file])).toThrow(/dropFileUnreadable/u);
+    }
+  });
+
   it("carries a zero-byte file, which still costs one part", () => {
     const selection = prepareSelection([fakeFile("empty.txt", 0)]);
     expect(selection.totalBytes).toBe(0);

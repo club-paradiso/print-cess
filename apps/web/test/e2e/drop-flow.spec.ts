@@ -1,5 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
+import { createSyntheticJpeg } from "@print-cess/test-fixtures";
+
 import {
   chooseSenderShape,
   handOver,
@@ -32,6 +34,51 @@ async function readTransferCode(page: Page): Promise<string> {
   });
   return (await ready.getAttribute("data-transfer-code"))!;
 }
+
+test("a temporary gallery read failure still delivers the original photo once", async ({
+  browser,
+}) => {
+  const sender = await browser.newContext();
+  const receiver = await browser.newContext({ acceptDownloads: true });
+  try {
+    const sending = await sender.newPage();
+    await sending.goto("/send");
+    await sending.evaluate(() => {
+      const slice = File.prototype.slice;
+      File.prototype.slice = function (...args) {
+        const part = slice.apply(this, args);
+        if (this.name === "gallery.jpg") {
+          File.prototype.slice = slice;
+          part.arrayBuffer = async () => {
+            throw new DOMException("Provider busy", "NotReadableError");
+          };
+        }
+        return part;
+      };
+    });
+    const bytes = Buffer.from(await createSyntheticJpeg(640, 480));
+    await sending.getByTestId("drop-photo-input").setInputFiles({
+      name: "gallery.jpg",
+      mimeType: "image/jpeg",
+      buffer: bytes,
+    });
+    await sending.getByRole("button", { name: /Send these files|이 파일 보내기/u }).click();
+    const receiving = await receiver.newPage();
+    await receiving.goto("/receive");
+    await handOver(sending, receiving);
+    await expect(receiving.getByText("gallery.jpg")).toBeVisible({ timeout: 60_000 });
+    const download = receiving.waitForEvent("download");
+    await receiving.getByRole("button", { name: /Save to my phone|휴대전화에 저장하기/u }).click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe("gallery.jpg");
+    const chunks: Buffer[] = [];
+    for await (const chunk of await saved.createReadStream()) chunks.push(chunk as Buffer);
+    expect(Buffer.concat(chunks).equals(bytes)).toBe(true);
+  } finally {
+    await sender.close();
+    await receiver.close();
+  }
+});
 
 test("hands a file from one phone to another and back to disk", async ({ browser }) => {
   const sender = await browser.newContext();

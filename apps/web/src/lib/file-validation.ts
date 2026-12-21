@@ -1,5 +1,6 @@
 import { MAX_PLAINTEXT_BYTES, type FileKind } from "@print-cess/protocol";
 
+import { readProviderBytes, type SelectedFileReadOptions } from "./provider-read";
 import { isHwpxSelection, validateHwpxHeader } from "./hwpx-validation";
 
 export type ValidatedMobileFile = {
@@ -189,60 +190,19 @@ export async function validateFileForMobile(
   }
 }
 
-export type SelectedFileReadOptions = {
-  /** Allows short, deterministic timeout tests without waiting for a cloud provider. */
-  retryDelaysMs?: readonly number[];
-  perReadTimeoutMs?: number;
-  totalTimeoutMs?: number;
-};
+export type { SelectedFileReadOptions } from "./provider-read";
 
-const FILE_READ_RETRY_DELAYS_MS = [0, 250, 750, 1500, 3000] as const;
-const FILE_READ_TOTAL_TIMEOUT_MS = 30_000;
-const FILE_READ_ATTEMPT_TIMEOUT_MS = 6_000;
-
-/**
- * The Files picker may return an iCloud-backed File before its provider has
- * downloaded the bytes. Prefer arrayBuffer; fall back to FileReader for older
- * WebKit, and retry partial/empty reads without transmitting anything. Each
- * read and the entire operation have deadlines so a stalled provider never
- * leaves the print UI spinning indefinitely.
- */
 export async function readSelectedFileBytes(
   file: File,
   options: SelectedFileReadOptions = {},
 ): Promise<Uint8Array> {
-  const delays = options.retryDelaysMs ?? FILE_READ_RETRY_DELAYS_MS;
-  const deadline = Date.now() + (options.totalTimeoutMs ?? FILE_READ_TOTAL_TIMEOUT_MS);
-  const perReadTimeoutMs = options.perReadTimeoutMs ?? FILE_READ_ATTEMPT_TIMEOUT_MS;
-
-  for (const delayMs of delays) {
-    if (Date.now() >= deadline) break;
-    if (delayMs > 0) await waitForFileProvider(Math.min(delayMs, deadline - Date.now()));
-
-    const arrayTimeout = Math.min(perReadTimeoutMs, deadline - Date.now());
-    if (arrayTimeout <= 0) break;
-    try {
-      const bytes = new Uint8Array(await readArrayBufferWithTimeout(file, arrayTimeout));
-      if (isCompleteProviderRead(file, bytes)) return bytes;
-      bytes.fill(0);
-    } catch {
-      // WebKit may time out or report NotReadableError while iCloud downloads.
-    }
-
-    if (typeof FileReader !== "undefined") {
-      const readerTimeout = Math.min(perReadTimeoutMs, deadline - Date.now());
-      if (readerTimeout <= 0) break;
-      try {
-        const bytes = new Uint8Array(await readWithFileReader(file, readerTimeout));
-        if (isCompleteProviderRead(file, bytes)) return bytes;
-        bytes.fill(0);
-      } catch {
-        // Try again only while the deadline permits.
-      }
-    }
-  }
-
-  throw new FileValidationError("fileNotReady");
+  const bytes = await readProviderBytes(
+    () => file,
+    (data) => isCompleteProviderRead(file, data),
+    options,
+  );
+  if (!bytes) throw new FileValidationError("fileNotReady");
+  return bytes;
 }
 
 function isCompleteProviderRead(file: File, bytes: Uint8Array): boolean {
@@ -260,79 +220,6 @@ function isCompleteProviderRead(file: File, bytes: Uint8Array): boolean {
     return bytes.byteLength >= 16;
   }
   return true;
-}
-
-function readArrayBufferWithTimeout(file: File, timeoutMs: number): Promise<ArrayBuffer> {
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const timer = setTimeout(() => {
-      settled = true;
-      reject(new Error("File provider read timed out"));
-    }, timeoutMs);
-    void file.arrayBuffer().then(
-      (bytes) => {
-        if (settled) {
-          // A late cloud-provider reply must not remain in memory after retry.
-          new Uint8Array(bytes).fill(0);
-          return;
-        }
-        settled = true;
-        clearTimeout(timer);
-        resolve(bytes);
-      },
-      (error: unknown) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
-
-function readWithFileReader(file: Blob, timeoutMs: number): Promise<ArrayBuffer> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    let settled = false;
-    const finish = (result: ArrayBuffer | Error) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      if (result instanceof ArrayBuffer) resolve(result);
-      else reject(result);
-    };
-    const timer = setTimeout(() => {
-      finish(new Error("FileReader timed out"));
-      try {
-        reader.abort();
-      } catch {
-        // A completed or closed reader needs no cancellation.
-      }
-    }, timeoutMs);
-    reader.addEventListener(
-      "load",
-      () =>
-        finish(
-          reader.result instanceof ArrayBuffer
-            ? reader.result
-            : new Error("FileReader returned a non-binary result"),
-        ),
-      { once: true },
-    );
-    reader.addEventListener("error", () => finish(reader.error ?? new Error("FileReader failed")), {
-      once: true,
-    });
-    reader.addEventListener("abort", () => finish(new Error("FileReader aborted")), { once: true });
-    try {
-      reader.readAsArrayBuffer(file);
-    } catch (error) {
-      finish(error instanceof Error ? error : new Error("FileReader failed"));
-    }
-  });
-}
-
-function waitForFileProvider(delayMs: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
 /**
@@ -457,11 +344,18 @@ function stableImageFromBytes(original: File, bytes: Uint8Array): File {
 
 async function normalizeBrowserImage(file: File): Promise<ValidatedMobileFile> {
   let decoded: Awaited<ReturnType<typeof decodeBrowserImage>> | undefined;
+  let canvas: HTMLCanvasElement | undefined;
   try {
-    const source = await convertHeicIfNeeded(file);
-    decoded = await decodeBrowserImage(source);
+    // Use the native decoder first, including on phones that support HEIC.
+    // This avoids a full-resolution intermediate JPEG and a second lossy pass.
+    try {
+      decoded = await decodeBrowserImage(file);
+    } catch (error) {
+      if (!isHeicFile(file)) throw error;
+      decoded = await decodeBrowserImage(await convertHeic(file));
+    }
     const dimensions = normalizedDimensions(decoded.width, decoded.height);
-    const canvas = document.createElement("canvas");
+    canvas = document.createElement("canvas");
     canvas.width = dimensions.width;
     canvas.height = dimensions.height;
     const context = canvas.getContext("2d", { alpha: false });
@@ -483,11 +377,12 @@ async function normalizeBrowserImage(file: File): Promise<ValidatedMobileFile> {
     throw new FileValidationError("imageConversionUnsupported");
   } finally {
     decoded?.dispose();
+    // Release the backing store before handling the next photo in a batch.
+    if (canvas) canvas.width = canvas.height = 0;
   }
 }
 
-async function convertHeicIfNeeded(file: File): Promise<Blob> {
-  if (!isHeicFile(file)) return file;
+async function convertHeic(file: File): Promise<Blob> {
   try {
     const { heicTo } = await import("heic-to/csp");
     const converted = await heicTo({
@@ -625,17 +520,16 @@ async function verifyBrowserImageDecode(
   file: Blob,
   expected: { width: number; height: number },
 ): Promise<void> {
-  if (typeof createImageBitmap !== "function") return;
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    try {
-      if (!decodedDimensionsMatch(expected, bitmap)) throw new FileValidationError("damagedFile");
-    } finally {
-      bitmap.close();
-    }
-  } catch (error) {
-    if (error instanceof FileValidationError) throw error;
+  if (typeof createImageBitmap !== "function" && typeof document === "undefined") return;
+  // Some phone browsers reject the bitmap API but can display the same
+  // bytes in an image element. Both paths must match the encoded dimensions.
+  const decoded = await decodeBrowserImage(file).catch(() => {
     throw new FileValidationError("damagedFile");
+  });
+  try {
+    if (!decodedDimensionsMatch(expected, decoded)) throw new FileValidationError("damagedFile");
+  } finally {
+    decoded.dispose();
   }
 }
 

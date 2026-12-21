@@ -72,6 +72,33 @@ describe("storage route on managed networks", () => {
     resetStorageRouteForTests();
   });
 
+  it("reopens a short photo slice and uploads a single complete part", async () => {
+    const seen = stubNetwork(false);
+    const file = new File(["synthetic photo bytes"], "photo.jpg", { type: "image/jpeg" });
+    const slice = vi.spyOn(file, "slice").mockReturnValueOnce(new Blob(["short"]));
+    await sendDrop(prepareSelection([file]));
+    expect(slice).toHaveBeenCalledTimes(2);
+    expect(slice).toHaveBeenLastCalledWith(0, file.size);
+    expect(seen.filter(({ method }) => method === "PUT")).toHaveLength(1);
+  });
+
+  it("does not upload or seal when a photo read is cancelled", async () => {
+    const seen = stubNetwork(false);
+    const controller = new AbortController();
+    const file = new File(["photo"], "photo.jpg");
+    const slice = vi.spyOn(file, "slice").mockImplementation(() => {
+      controller.abort();
+      return new Blob(["photo"]);
+    });
+    await expect(
+      sendDrop(prepareSelection([file]), { signal: controller.signal }),
+    ).rejects.toMatchObject({
+      code: "dropCancelled",
+    });
+    expect(slice).toHaveBeenCalledOnce();
+    expect(seen.some(({ method, url }) => method === "PUT" || url.endsWith("/seal"))).toBe(false);
+  });
+
   it("uploads straight to storage when the network allows it", async () => {
     const seen = stubNetwork(false);
     await sendDrop(prepareSelection(files(2)));
