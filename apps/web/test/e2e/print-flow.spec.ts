@@ -415,6 +415,38 @@ test("a cloud photo preview uses validated bytes even after the provider returns
   expect(previewPixel).toEqual([0, 119, 204, 255]);
 });
 
+test("a JPEG still reaches the kiosk when the bitmap decoder rejects it", async ({
+  page,
+  context,
+}) => {
+  const { mobile } = await openMobile(page, context, "/kiosk?printing=auto");
+  await mobile.evaluate(() => {
+    window.createImageBitmap = async () => {
+      throw new DOMException("Bitmap decoder unavailable", "InvalidStateError");
+    };
+  });
+  // The same fallback must still reject a JPEG header without an image.
+  await mobile.getByTestId("photo-input").setInputFiles({
+    name: "broken.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0, 7, 8, 0, 1, 0, 1]),
+  });
+  await expect(mobile.locator(".mobile-file-error")).toBeVisible();
+  await mobile.getByTestId("photo-input").setInputFiles({
+    name: "gallery.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(await createSidewaysSyntheticJpeg()),
+  });
+  await expect(mobile.getByRole("img", { name: "Preview of the file you picked" })).toBeVisible();
+  await mobile.getByRole("button", { name: "Print 1 copy" }).click();
+  await expect(page.getByRole("link", { name: "파일 다운로드 (직원용)" })).toHaveAttribute(
+    "download",
+    "print-cess-document.jpg",
+    { timeout: 60_000 },
+  );
+  await expect(mobile.getByRole("heading", { name: "All done" })).toBeVisible({ timeout: 60_000 });
+});
+
 test("a gallery photo taken sideways reaches the preview", async ({ page, context }) => {
   const { mobile } = await openMobile(page, context);
   await mobile.getByTestId("photo-input").setInputFiles({

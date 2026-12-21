@@ -67,6 +67,35 @@ test("WebP is normalized on the phone and printed through the JPEG path", async 
   });
 });
 
+test("an HEIC gallery photo is converted on the phone and reaches the kiosk as JPEG", async ({
+  page,
+  context,
+}) => {
+  // Synthetic solid red 128 x 96 HEVC still in a single-item HEIF container.
+  const heic = Buffer.from(
+    "AAAAGGZ0eXBoZWljAAAAAG1pZjFoZWljAAABK21ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAHBpY3QAAAAAAAAAAAAAAAAAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABSwAAABwAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAK9pcHJwAAAAkmlwY28AAAB2aHZjQwEBYAAAAJAAAAAAAB7wAPz9+PgAAA8DoAABABhAAQwB//8BYAAAAwCQAAADAAADAB6VmAmhAAEAKUIBAQFgAAADAJAAAAMAAAMAHqAQIGFllZpJMrwFoCAAAAMAIAAAAwMhogABAAdEAcFytCJAAAAAFGlzcGUAAAAAAAAAgAAAAGAAAAAVaXBtYQAAAAAAAAABAAECgQIAAAAkbWRhdAAAABgoAa8dgPfPgP/xzB/KXhczla6+s1i8ivg=",
+    "base64",
+  );
+  const mobile = await openMobileAtFilePicker(page, context, "/kiosk?printing=auto");
+  await mobile.getByTestId("photo-input").setInputFiles({
+    name: "gallery.HEIC",
+    mimeType: "image/heic",
+    buffer: heic,
+  });
+  const preview = mobile.getByRole("img", { name: "Preview of the file you picked" });
+  await expect(preview).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() => preview.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]))
+    .toEqual([128, 96]);
+  await mobile.getByRole("button", { name: "Print 1 copy" }).click();
+  await expect(page.getByRole("link", { name: "파일 다운로드 (직원용)" })).toHaveAttribute(
+    "download",
+    "print-cess-document.jpg",
+    { timeout: 60_000 },
+  );
+  await expect(mobile.getByRole("heading", { name: "All done" })).toBeVisible({ timeout: 60_000 });
+});
+
 test("Malformed HWP selection is rejected before the local browser converter can process it", async ({
   page,
   context,

@@ -35,6 +35,8 @@ import {
   type DropOperation,
 } from "./drop-client";
 import { safeFileName, safeMediaType, utf8Length } from "./drop-file-name";
+import { readProviderBytes } from "./provider-read";
+import { dropFileKind } from "./drop-file-kind";
 import type { FileSink, SaveOutcome } from "./drop-save";
 
 /** Parts authorized and transferred together. Matches the API's batch ceiling. */
@@ -123,6 +125,11 @@ export function prepareSelection(
   const manifestFiles: DropManifestFile[] = [];
   let totalBytes = 0;
   for (const file of files) {
+    // Cloud galleries can advertise an unhydrated photo as an empty file.
+    // Do not seal an empty replacement into an otherwise successful transfer.
+    if (file.size === 0 && dropFileKind(file.name, file.type) === "image") {
+      throw new DropTransferError("dropFileUnreadable");
+    }
     accepted.push(file);
     manifestFiles.push({
       name: safeFileName(file.name),
@@ -213,7 +220,7 @@ export async function sendDrop(
 
     await runWithConcurrency(batch, CONCURRENCY, async (entry) => {
       if (!byIndex.has(entry.partIndex)) throw new DropTransferError("dropUploadFailed");
-      const ciphertext = await encryptPlannedChunk(selection, keys, entry);
+      const ciphertext = await encryptPlannedChunk(selection, keys, entry, options.signal);
       try {
         await withRetry(
           () => {
@@ -448,22 +455,24 @@ async function encryptPlannedChunk(
   selection: PreparedSelection,
   keys: DropKeys,
   entry: PlannedChunk,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
   const file = selection.files[entry.fileIndex];
   if (!file) throw new DropTransferError("dropFileMissing");
-  const slice = file.slice(entry.offset, entry.offset + entry.plaintextBytes);
-  let plaintext: Uint8Array;
-  try {
-    plaintext = new Uint8Array(await slice.arrayBuffer());
-  } catch {
-    // Typically the file was moved or the photo library revoked the handle.
+  // Reopen only the current slice on retry. Never load the whole transfer
+  // or pass a partial read into encryption, even for a one-part photo.
+  const plaintext = await readProviderBytes(
+    () => file.slice(entry.offset, entry.offset + entry.plaintextBytes),
+    (bytes) => bytes.byteLength === entry.plaintextBytes,
+    { signal },
+  );
+  if (!plaintext) {
+    throwIfAborted(signal);
     throw new DropTransferError("dropFileUnreadable");
   }
-  if (plaintext.byteLength !== entry.plaintextBytes) {
-    throw new DropTransferError("dropFileChanged");
-  }
-  const fileKey = await deriveDropFileKey(keys, entry.fileIndex);
   try {
+    throwIfAborted(signal);
+    const fileKey = await deriveDropFileKey(keys, entry.fileIndex);
     return await encryptDropChunk(
       fileKey,
       keys,
