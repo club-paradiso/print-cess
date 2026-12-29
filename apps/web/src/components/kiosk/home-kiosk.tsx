@@ -26,10 +26,11 @@ export function HomeKiosk(props: {
   sound: boolean;
   forcePrint: boolean;
   phoneHint: boolean;
+  printEnabled: boolean;
 }) {
   const mobile = useSyncExternalStore(subscribe, phone, () => null);
-  if (!props.forcePrint && (props.phoneHint || mobile))
-    return <PhoneHome initialLocale={props.initialLocale} />;
+  if (!props.printEnabled || (!props.forcePrint && (props.phoneHint || mobile)))
+    return <PhoneHome initialLocale={props.initialLocale} printEnabled={props.printEnabled} />;
   if (mobile === null)
     return (
       <KioskWaitingScreen
@@ -55,7 +56,13 @@ type InviteState =
   | { kind: "waiting"; qrUrl: string; qrImage: string }
   | { kind: "connected" };
 
-function PhoneHome({ initialLocale }: { initialLocale: SupportedLocale }) {
+function PhoneHome({
+  initialLocale,
+  printEnabled,
+}: {
+  initialLocale: SupportedLocale;
+  printEnabled: boolean;
+}) {
   const [locale, setLocale, text] = useVisitorLocale(initialLocale, initialLocale);
   const [generation, setGeneration] = useState(0);
   const [state, setState] = useState<InviteState>({ kind: "preparing" });
@@ -133,7 +140,7 @@ function PhoneHome({ initialLocale }: { initialLocale: SupportedLocale }) {
       services
       locale={locale}
       onLocaleChange={setLocale}
-      receive={{ kind: state.kind, reset, text }}
+      receive={{ kind: state.kind, reset, text, printEnabled }}
     />
   );
 }

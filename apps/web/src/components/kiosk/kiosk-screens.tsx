@@ -13,6 +13,7 @@ import {
   LockKeyhole,
   Printer,
   PrinterX,
+  QrCode,
   RotateCcw,
   ScanLine,
   Send,
@@ -133,6 +134,7 @@ export function KioskWaitingScreen({
   maxFiles?: number;
   receive?: {
     kind: "preparing" | "waiting" | "connected" | "error" | "expired";
+    printEnabled: boolean;
     reset: () => void;
     text: (key: string) => string;
   };
@@ -473,10 +475,15 @@ export function KioskWaitingScreen({
                   : receive.text("homeNoAccount")}
               </span>
             </p>
-            <Link href="/kiosk">
-              <Printer aria-hidden="true" />{" "}
-              {locale === "ko" ? "인쇄용 QR 코드 보기" : "Printer QR"}
+            <Link href="/qr">
+              <QrCode aria-hidden="true" /> {receive.text("homeScanQrCta")}
             </Link>
+            {receive.printEnabled && (
+              <Link href="/kiosk">
+                <Printer aria-hidden="true" />{" "}
+                {locale === "ko" ? "인쇄용 QR 코드 보기" : "Printer QR"}
+              </Link>
+            )}
           </>
         ) : (
           <>

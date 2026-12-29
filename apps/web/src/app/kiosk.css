@@ -347,6 +347,14 @@
   color: var(--pc-text-secondary);
   font-size: clamp(14px, min(1.05vw, 1.9vh), 19px);
 }
+.kiosk-footer > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--pc-text-primary);
+  text-underline-offset: 3px;
+}
 .kiosk-footer p {
   display: inline-flex;
   align-items: center;

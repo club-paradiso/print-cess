@@ -34,17 +34,19 @@ describe("root page", () => {
       sound: false,
       forcePrint: true,
       phoneHint: false,
+      printEnabled: true,
       initialLocale: "ko",
     });
   });
 
-  it("sends visitors to the guide when the browser kiosk is switched off", async () => {
+  it("keeps a receive-only home when the browser kiosk is switched off", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("ENABLE_BROWSER_KIOSK", "false");
     vi.stubEnv("ENABLE_DEMO_ROUTES", "false");
 
-    await RootPage({ searchParams: Promise.resolve({}) });
-
-    expect(redirect).toHaveBeenCalledWith("/print");
+    const home = await RootPage({ searchParams: Promise.resolve({ kiosk: "1" }) });
+    expect(redirect).not.toHaveBeenCalled();
+    expect(home.type).toBe(HomeKiosk);
+    expect(home.props.printEnabled).toBe(false);
   });
 });

@@ -32,11 +32,14 @@ for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
     await context.close();
   });
 
-  test(`${phone}: /print still opens the phone tools directly`, async ({ browser }) => {
+  test(`${phone}: old /print links go straight to the receiving QR`, async ({ browser }) => {
     const { context, page } = await phonePage(browser, phone);
     await page.goto("/print");
-    await expect(page).toHaveURL(/\/print$/u);
-    await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
+    await expect(page).toHaveURL("/");
+    await expect(page.locator('main[data-qr-mode="receive"] .kiosk-qr img')).toBeVisible();
+    await expect(page.locator(".print-tools, .print-entry__actions, video[src]")).toHaveCount(0);
+    await expect(page.locator('a[href="/qr"]')).toBeVisible();
+    await page.locator('a[href="/qr"]').click();
     await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -116,10 +119,12 @@ test("a desktop browser keeps the kiosk at the root address", async ({ page }) =
   await expect(page.locator(".kiosk-qr img")).toBeVisible();
 });
 
-test("mobile print entry keeps the query through reload and back", async ({ browser }) => {
+test("a retired bookmark keeps its query on the QR home through reload and back", async ({
+  browser,
+}) => {
   const { context, page } = await phonePage(browser, "iPhone");
   await page.goto("/print?tag=one&tag=two#tools");
-  const target = /\/print\?tag=one&tag=two#tools$/u;
+  const target = /\/\?tag=one&tag=two#tools$/u;
   await expect(page).toHaveURL(target);
   await page.reload();
   await expect(page).toHaveURL(target);
