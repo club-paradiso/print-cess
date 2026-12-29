@@ -135,7 +135,7 @@ test("shows the two-minute QR renewal window", async ({ page }) => {
 
 test("@viewport phones and PCs show the same kiosk at /", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".kiosk-qr img")).toBeVisible();
+  await expect(page.locator(".kiosk-qr img")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".kiosk-services")).toBeVisible();
   await expect(page).toHaveURL(/\/$/u);
 });
