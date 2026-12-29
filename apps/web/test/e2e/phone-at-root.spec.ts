@@ -212,7 +212,7 @@ test("idle phone invitations release the screen and only renew on request", asyn
     await expect(qr).toBeVisible();
     await expect(page.locator("body")).toHaveAttribute("data-awake", "yes");
     await page.clock.setFixedTime(new Date((await page.evaluate(() => Date.now())) + 360_000));
-    const renew = page.getByRole("button", { name: "Create a new QR code" });
+    const renew = page.getByRole("button", { name: /새 QR 코드 만들기|Create a new QR code/u });
     await expect(renew).toBeVisible({ timeout: 15000 });
     await expect(qr).toHaveCount(0);
     await expect(page.locator("body")).toHaveAttribute("data-awake", "no");
