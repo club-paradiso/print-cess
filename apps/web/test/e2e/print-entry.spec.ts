@@ -8,10 +8,14 @@ test("@viewport the retired promo and its videos are unavailable", async ({ page
   expect(film.status()).toBe(404);
 });
 
-test("print tools link directly to each service without JavaScript", async ({ browser }) => {
+test("legacy bookmarks redirect to home and link directly to each service without JavaScript", async ({
+  browser,
+}) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/print");
+  await expect(page).toHaveURL("/");
+  await expect(page.locator(".print-tools")).toHaveCount(0);
   for (const path of ["/send", "/receive", "/scan"]) {
     await expect(page.locator(`a[href="${path}"]`)).toBeVisible();
   }
@@ -22,7 +26,7 @@ test("print tools link directly to each service without JavaScript", async ({ br
 test("@viewport legal documents open as readable pages with no sideways scroll", async ({
   page,
 }) => {
-  await page.goto("/print");
+  await page.goto("/qr");
   await page.getByRole("button", { name: "Scan QR code" }).click();
   await page.getByRole("button", { name: "I can't find the screen" }).click();
   const footer = page.locator("footer");

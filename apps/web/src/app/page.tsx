@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { isPhoneAgent } from "@/lib/phone-entry";
-import { redirect } from "next/navigation";
 
 import { HomeKiosk } from "@/components/kiosk/home-kiosk";
 import { isBrowserKioskEnabled } from "@/server/demo";
@@ -15,12 +14,13 @@ export default async function RootPage({
     sound?: string | string[];
   }>;
 }) {
-  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/print");
+  const printEnabled = process.env.NODE_ENV !== "production" || isBrowserKioskEnabled();
   const { printing, sound, kiosk } = await searchParams;
   const locale = await requestKioskLocale();
   const request = await headers();
   return (
     <HomeKiosk
+      printEnabled={printEnabled}
       phoneHint={
         isPhoneAgent(request.get("user-agent") ?? "") || request.get("sec-ch-ua-mobile") === "?1"
       }
