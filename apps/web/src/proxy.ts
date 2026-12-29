@@ -2,12 +2,8 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { CDN_SCRIPT_SOURCES } from "./lib/cdn-assets";
-import {
-  decideRoot,
-  KIOSK_PIN_COOKIE,
-  KIOSK_PIN_MAX_AGE_SECONDS,
-  PHONE_PRINT_PATH,
-} from "./lib/phone-at-kiosk";
+const KIOSK_PIN_COOKIE = "pc_kiosk";
+const KIOSK_PIN_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 const OCR_ASSET_ORIGINS = ["https://cdn.jsdelivr.net", "https://tessdata.projectnaptha.com"];
 
@@ -72,20 +68,6 @@ export function buildContentSecurityPolicy(
 }
 
 export function proxy(request: NextRequest) {
-  const decision =
-    request.nextUrl.pathname === "/"
-      ? decideRoot({ searchParams: request.nextUrl.searchParams, headers: request.headers })
-      : undefined;
-
-  if (decision?.kind === "phone-print") {
-    const destination = request.nextUrl.clone();
-    destination.pathname = PHONE_PRINT_PATH;
-    destination.searchParams.delete("view", "kiosk");
-    const redirect = NextResponse.redirect(destination);
-    if (decision.pin === "clear") redirect.cookies.delete(KIOSK_PIN_COOKIE);
-    return redirect;
-  }
-
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const contentSecurityPolicy = buildContentSecurityPolicy(
     nonce,
@@ -101,7 +83,9 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
-  if (decision?.kind === "kiosk" && decision.pin === "set") {
+  // Preserve explicit station preferences for existing kiosk launchers.
+  const kiosk = request.nextUrl.pathname === "/" ? request.nextUrl.searchParams.get("kiosk") : null;
+  if (kiosk === "1") {
     response.cookies.set(KIOSK_PIN_COOKIE, "1", {
       maxAge: KIOSK_PIN_MAX_AGE_SECONDS,
       path: "/",
@@ -109,7 +93,7 @@ export function proxy(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       httpOnly: true,
     });
-  } else if (decision?.kind === "kiosk" && decision.pin === "clear") {
+  } else if (kiosk === "0") {
     response.cookies.delete(KIOSK_PIN_COOKIE);
   }
 

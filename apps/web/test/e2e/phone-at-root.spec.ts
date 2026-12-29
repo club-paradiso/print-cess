@@ -16,15 +16,27 @@ async function phonePage(browser: Browser, phone: keyof typeof PHONES) {
 }
 
 for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
-  test(`${phone}: public links open only the print tools`, async ({ browser }) => {
+  test(`${phone}: public links show the desktop kiosk`, async ({ browser }) => {
     const { context, page } = await phonePage(browser, phone);
     for (const path of ["/", "/?view=kiosk"]) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/print$/u);
-      await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
+      await expect(page).toHaveURL(path);
+      await expect(page.locator(".kiosk-qr img")).toBeVisible();
+      await expect(page.locator(".kiosk-services")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     }
+    await context.close();
+  });
 
+  test(`${phone}: /print still opens the phone tools directly`, async ({ browser }) => {
+    const { context, page } = await phonePage(browser, phone);
+    await page.goto("/print");
+    await expect(page).toHaveURL(/\/print$/u);
+    await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Scan QR code" })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -35,23 +47,24 @@ for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
   });
 }
 
-test("a touch station pinned with ?kiosk=1 keeps the kiosk until unpinned", async ({ browser }) => {
+test("a touch station stays on the kiosk after clearing its pin", async ({ browser }) => {
   const { context, page } = await phonePage(browser, "Android");
   await page.goto("/?kiosk=1");
-  await expect(page.locator(".kiosk-qr")).toBeVisible();
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
-  await expect(page.locator(".kiosk-qr")).toBeVisible();
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
 
   await page.goto("/?kiosk=0");
-  await expect(page).toHaveURL(/\/print\?kiosk=0$/u);
+  await expect(page).toHaveURL(/\/\?kiosk=0$/u);
   expect((await context.cookies()).some((cookie) => cookie.name === "pc_kiosk")).toBe(false);
   await page.goto("/");
-  await expect(page).toHaveURL(/\/print$/u);
+  await expect(page).toHaveURL(/\/$/u);
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await context.close();
 });
 
-test("a phone hiding behind a desktop user agent is caught by its screen", async ({ browser }) => {
+test("a phone with a desktop user agent keeps the kiosk after hydration", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     screen: { width: 390, height: 844 },
@@ -65,11 +78,12 @@ test("a phone hiding behind a desktop user agent is caught by its screen", async
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveURL(/\/print$/u);
+  await expect(page).toHaveURL(/\/$/u);
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await context.close();
 });
 
-test("an iPad mini in portrait (desktop user agent, touch) opens the print tools", async ({
+test("an iPad mini in portrait (desktop user agent, touch) opens the kiosk", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -85,7 +99,8 @@ test("an iPad mini in portrait (desktop user agent, touch) opens the print tools
   });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page).toHaveURL(/\/print$/u);
+  await expect(page).toHaveURL(/\/$/u);
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await context.close();
 });
@@ -93,14 +108,14 @@ test("an iPad mini in portrait (desktop user agent, touch) opens the print tools
 test("a desktop browser keeps the kiosk at the root address", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
-  await expect(page.locator(".kiosk-qr")).toBeVisible();
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await page.goto("/?view=kiosk");
-  await expect(page.locator(".kiosk-qr")).toBeVisible();
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
 });
 
 test("mobile print entry keeps the query through reload and back", async ({ browser }) => {
   const { context, page } = await phonePage(browser, "iPhone");
-  await page.goto("/?view=kiosk&tag=one&tag=two#tools");
+  await page.goto("/print?tag=one&tag=two#tools");
   const target = /\/print\?tag=one&tag=two#tools$/u;
   await expect(page).toHaveURL(target);
   await page.reload();

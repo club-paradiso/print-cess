@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { NextRequest } from "next/server";
-import { afterEach, vi } from "vitest";
 
 import { blobConnectOrigins, buildContentSecurityPolicy, proxy } from "./proxy";
 
@@ -162,19 +161,17 @@ describe("phones at the kiosk address", () => {
     });
   }
 
-  afterEach(() => vi.unstubAllEnvs());
-
-  it("redirects a phone from / to the print tools", () => {
-    const response = proxy(request("/", IPHONE));
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://print-cess.test/print");
-  });
-
-  it("redirects Android tablets and iPads from / before rendering", () => {
-    for (const agent of [ANDROID_TABLET, IPAD]) {
-      const response = proxy(request("/", agent));
-      expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe("https://print-cess.test/print");
+  it("serves the same root and public kiosk links on every device", () => {
+    for (const agent of [WINDOWS, IPHONE, ANDROID_TABLET, IPAD]) {
+      for (const path of ["/", "/?view=kiosk&tag=a&tag=b"]) {
+        const req = request(path, agent);
+        if (agent === IPHONE) req.headers.set("sec-ch-ua-mobile", "?1");
+        const response = proxy(req);
+        expect(response.status).toBe(200);
+        expect(response.headers.get("location")).toBeNull();
+        expect(response.headers.get("content-security-policy")).toBeTruthy();
+        expect(response.headers.get("set-cookie")).toBeNull();
+      }
     }
   });
 
@@ -196,34 +193,15 @@ describe("phones at the kiosk address", () => {
     expect(proxy(request("/?view=kiosk", WINDOWS)).headers.get("location")).toBeNull();
   });
 
-  it("removes the kiosk query on handhelds without losing unrelated parameters", () => {
-    for (const agent of [IPHONE, ANDROID_TABLET, IPAD]) {
-      const response = proxy(request("/?view=kiosk&tag=a&tag=b", agent));
-      expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe("https://print-cess.test/print?tag=a&tag=b");
-    }
-  });
-
-  it("preserves repeated and encoded query parameters when redirecting to the print tools", () => {
-    const response = proxy(
-      request("/?utm_source=qr&tag=one&tag=two&term=%ED%94%84%EB%A6%B0%ED%84%B0", IPHONE),
-    );
-    expect(response.headers.get("location")).toBe(
-      "https://print-cess.test/print?utm_source=qr&tag=one&tag=two&term=%ED%94%84%EB%A6%B0%ED%84%B0",
-    );
-  });
-
   it("pins a station with ?kiosk=1", () => {
     const cookie = proxy(request("/?kiosk=1", WINDOWS)).headers.get("set-cookie") ?? "";
     expect(cookie).toContain("pc_kiosk=1");
     expect(cookie.toLowerCase()).toContain("httponly");
   });
 
-  it("keeps the mobile print entry even when the browser kiosk is disabled", () => {
-    vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("ENABLE_BROWSER_KIOSK", "false");
-    expect(proxy(request("/", IPHONE)).headers.get("location")).toBe(
-      "https://print-cess.test/print",
-    );
+  it("clears a station preference without leaving the kiosk", () => {
+    const response = proxy(request("/?kiosk=0", IPHONE, "pc_kiosk=1"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("set-cookie")).toContain("pc_kiosk=;");
   });
 });

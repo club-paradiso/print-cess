@@ -2,7 +2,7 @@
 
 Print-cess can be used from a managed government or public-sector Windows workstation through the normal web application. The workstation flow is intentionally browser-only: it does not require a desktop installation, browser extension, local administrator rights, USB access, ActiveX, or a dedicated kiosk runtime.
 
-Desktop visitors use `/` or `/kiosk`. Phones and tablets open `/print` from `/`, including the public `/?view=kiosk` link. A dedicated touch station can still pin the root with `/?kiosk=1`. Old `/start` bookmarks open `/print`, and `/workstation` redirects to `/`. With the browser kiosk disabled in production, `/` opens `/print` and `/kiosk` returns 404.
+All devices open the same kiosk at `/`, `/?view=kiosk` or `/kiosk`. Link directly to `/print` for the mobile QR scanner and file tools. Old `/start` bookmarks open `/print`, and `/workstation` redirects to `/`. With the browser kiosk disabled in production, `/` opens `/print` and `/kiosk` returns 404.
 
 ## Supported operating model
 
