@@ -16,12 +16,13 @@ async function phonePage(browser: Browser, phone: keyof typeof PHONES) {
 }
 
 for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
-  test(`${phone}: public links show the desktop kiosk`, async ({ browser }) => {
+  test(`${phone}: public links keep the kiosk layout in receive mode`, async ({ browser }) => {
     const { context, page } = await phonePage(browser, phone);
     for (const path of ["/", "/?view=kiosk"]) {
       await page.goto(path);
       await expect(page).toHaveURL(path);
       await expect(page.locator(".kiosk-qr img")).toBeVisible();
+      await expect(page.locator("main")).toHaveAttribute("data-qr-mode", "receive");
       await expect(page.locator(".kiosk-services")).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -50,6 +51,7 @@ for (const phone of Object.keys(PHONES) as (keyof typeof PHONES)[]) {
 test("a touch station stays on the kiosk after clearing its pin", async ({ browser }) => {
   const { context, page } = await phonePage(browser, "Android");
   await page.goto("/?kiosk=1");
+  await expect(page.locator(".kiosk-qr")).toHaveAttribute("data-session-url", /\/s\//u);
   await expect(page.locator(".kiosk-qr img")).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
@@ -109,6 +111,7 @@ test("a desktop browser keeps the kiosk at the root address", async ({ page }) =
   await page.goto("/");
   await expect(page).toHaveURL(/\/$/u);
   await expect(page.locator(".kiosk-qr img")).toBeVisible();
+  await expect(page.locator(".kiosk-qr")).toHaveAttribute("data-session-url", /\/s\//u);
   await page.goto("/?view=kiosk");
   await expect(page.locator(".kiosk-qr img")).toBeVisible();
 });
@@ -125,4 +128,59 @@ test("mobile print entry keeps the query through reload and back", async ({ brow
   await page.goBack();
   await expect(page).toHaveURL(target);
   await context.close();
+});
+
+test("a phone shows a single-use invitation and receives the original file without printing", async ({
+  browser,
+}) => {
+  const { context, page } = await phonePage(browser, "iPhone");
+  const sender = await phonePage(browser, "Android");
+  const printRequests: string[] = [];
+  for (const device of [context, sender.context]) {
+    device.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/api/kiosk/sessions") printRequests.push("print");
+    });
+    await device.addInitScript(() => {
+      window.print = () => {
+        document.body.dataset.printed = "yes";
+      };
+    });
+  }
+  try {
+    await page.goto("/");
+    const qr = page.locator(".kiosk-qr");
+    await expect(qr).toHaveAttribute("data-session-url", /\/send\/to#i=[0-9A-Z]{12}$/u, {
+      timeout: 45000,
+    });
+    const invitation = (await qr.getAttribute("data-session-url"))!;
+    await sender.page.goto(invitation);
+    await expect(sender.page.locator(".drop-pick")).toBeVisible({ timeout: 45000 });
+    await expect(page.locator(".kiosk-qr img")).toHaveCount(0);
+    const duplicate = await sender.context.newPage();
+    await duplicate.goto(invitation);
+    await expect(
+      duplicate.getByRole("heading", { name: /unavailable|연결할 수 없어요/u }),
+    ).toBeVisible();
+    await duplicate.close();
+    const bytes = Buffer.from("Print-cess QR transfer\n한글\n".repeat(140));
+    await sender.page
+      .getByTestId("drop-file-input")
+      .setInputFiles({ name: "phone.txt", mimeType: "text/plain", buffer: bytes });
+    await sender.page.getByRole("button", { name: /Send these files|이 파일 보내기/u }).click();
+    await expect(page.getByText("phone.txt")).toBeVisible({ timeout: 60000 });
+    await expect(page).toHaveURL(/\/receive$/u);
+    await expect(sender.page.locator(".drop-qr")).toHaveCount(0);
+    const pending = page.waitForEvent("download", { timeout: 60000 });
+    await page.getByRole("button", { name: /Save to my phone|휴대전화에 저장하기/u }).click();
+    const file = await pending;
+    expect(file.suggestedFilename()).toBe("phone.txt");
+    const chunks: Buffer[] = [];
+    for await (const part of await file.createReadStream()) chunks.push(part as Buffer);
+    expect(Buffer.concat(chunks)).toEqual(bytes);
+    expect(printRequests).toEqual([]);
+    await expect(page.locator("body")).not.toHaveAttribute("data-printed", "yes");
+  } finally {
+    await context.close();
+    await sender.context.close();
+  }
 });

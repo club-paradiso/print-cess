@@ -119,6 +119,7 @@ export function KioskWaitingScreen({
   remaining,
   lifetime: sessionLifetime,
   maxFiles,
+  receive,
   services = false,
   locale = "ko",
   onLocaleChange,
@@ -130,6 +131,11 @@ export function KioskWaitingScreen({
   lifetime: number;
   /** How many files one visit may print; omitted for the one-file kiosk. */
   maxFiles?: number;
+  receive?: {
+    kind: "preparing" | "waiting" | "connected" | "error";
+    reset: () => void;
+    text: (key: string) => string;
+  };
   /**
    * Show the links to the service's other features. On for the main page;
    * off for `/kiosk`, the station URL, where a tap away would leave the
@@ -149,6 +155,21 @@ export function KioskWaitingScreen({
   }, []);
 
   const spotlight = SPOTLIGHT_LOCALES[spotlightIndex] ?? "zh-CN";
+  const receiving = receive?.kind === "connected";
+  const failed = receive?.kind === "error";
+  const receiverTitle =
+    locale === "ko"
+      ? "이 휴대전화로 파일 받기"
+      : locale === "en"
+        ? "Receive files on this phone"
+        : translate(locale, "homeReceiveCta");
+  const scanLabel =
+    locale === "ko"
+      ? "보내는 휴대전화로 QR 코드를 비추세요"
+      : locale === "en"
+        ? "Scan with the sending phone"
+        : translate(locale, "dropScanCta");
+  const qrLabel = receive ? scanLabel : translate(locale, "kioskScanTitle");
   const navigationLabel = locale === "ko" ? "다른 기능" : translate(locale, "homeMoreTitle");
   const lifetime = session ? Math.max(1, sessionLifetime) : 1;
   const qrProgress = session ? Math.min(1, remaining / lifetime) : 1;
@@ -159,6 +180,7 @@ export function KioskWaitingScreen({
       lang={locale}
       dir={isRightToLeft(locale) ? "rtl" : "ltr"}
       data-kiosk-state="waiting"
+      data-qr-mode={receive ? "receive" : "print"}
     >
       <header className="kiosk-header">
         <Wordmark />
@@ -169,7 +191,7 @@ export function KioskWaitingScreen({
         {status === "preparing" ? (
           <p className="kiosk-availability" aria-live="polite">
             <span className="kiosk-availability__dot" />
-            {locale === "ko" ? "QR 코드를 준비하고 있어요" : translate(locale, "kioskScanTitle")}
+            {locale === "ko" ? "QR 코드를 준비하고 있어요" : qrLabel}
           </p>
         ) : null}
         {services ? (
@@ -193,186 +215,289 @@ export function KioskWaitingScreen({
 
       <div className="kiosk-layout">
         <section className="kiosk-instructions" aria-labelledby="kiosk-title">
-          <h1
-            id="kiosk-title"
-            className={locale === "ko" ? "kiosk-title" : "kiosk-title kiosk-title--translated"}
-          >
-            {locale === "ko" ? (
-              <>
-                <span>휴대전화 카메라로</span>
-                <span>
-                  <em>QR 코드</em>를 비추세요
-                  <ArrowRight aria-hidden="true" />
-                </span>
-              </>
-            ) : (
-              <span>{translate(locale, "kioskScanTitle")}</span>
-            )}
-          </h1>
-          {locale !== "en" ? (
-            <p className="kiosk-english" lang="en">
-              Point your phone camera at the QR code
-            </p>
-          ) : null}
-          {/* One line, rotating through the languages that are not permanently
+          {receive ? (
+            <>
+              <h1 id="kiosk-title" className="kiosk-title kiosk-title--translated">
+                {receiving ? (
+                  receive.text("dropConnected")
+                ) : failed ? (
+                  receive.text("dropNetworkError")
+                ) : locale === "ko" ? (
+                  <>
+                    <span>이 휴대전화로</span>
+                    <span>
+                      <em>파일</em> 받기 <ArrowRight aria-hidden="true" />
+                    </span>
+                  </>
+                ) : (
+                  <span>{receiverTitle}</span>
+                )}
+              </h1>
+              {!failed && !receiving && (
+                <>
+                  <p className="kiosk-english" lang="en">
+                    Scan with the sending phone
+                  </p>
+                  <p className="kiosk-spotlight" lang={spotlight} aria-hidden="true">
+                    <span>{LOCALE_NAMES[spotlight]}</span>
+                    {translate(spotlight, "dropScanCta")}
+                  </p>
+                  <ol className="kiosk-steps" aria-label={receiverTitle}>
+                    {[scanLabel, receive.text("dropPickFiles"), receive.text("dropSaveAll")].map(
+                      (label, index) => (
+                        <li
+                          key={index}
+                          className={index === 0 ? "kiosk-step is-current" : "kiosk-step"}
+                        >
+                          <span className="kiosk-step__number" aria-hidden="true">
+                            0{index + 1}
+                          </span>
+                          <strong>{label}</strong>
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {" "}
+              <h1
+                id="kiosk-title"
+                className={locale === "ko" ? "kiosk-title" : "kiosk-title kiosk-title--translated"}
+              >
+                {locale === "ko" ? (
+                  <>
+                    <span>휴대전화 카메라로</span>
+                    <span>
+                      <em>QR 코드</em>를 비추세요
+                      <ArrowRight aria-hidden="true" />
+                    </span>
+                  </>
+                ) : (
+                  <span>{translate(locale, "kioskScanTitle")}</span>
+                )}
+              </h1>
+              {locale !== "en" ? (
+                <p className="kiosk-english" lang="en">
+                  Point your phone camera at the QR code
+                </p>
+              ) : null}
+              {/* One line, rotating through the languages that are not permanently
               on screen, so a visitor who reads neither Korean nor English still
               sees what to do. Hidden from assistive technology because a line
               that changes on a timer would interrupt it repeatedly. */}
-          <p
-            className="kiosk-spotlight"
-            lang={spotlight}
-            dir={isRightToLeft(spotlight) ? "rtl" : "ltr"}
-            aria-hidden="true"
-          >
-            <span>{LOCALE_NAMES[spotlight]}</span>
-            {translate(spotlight, "kioskScanTitle")}
-          </p>
-
-          {/* The whole visit in three steps, so the first one is not mistaken
+              <p
+                className="kiosk-spotlight"
+                lang={spotlight}
+                dir={isRightToLeft(spotlight) ? "rtl" : "ltr"}
+                aria-hidden="true"
+              >
+                <span>{LOCALE_NAMES[spotlight]}</span>
+                {translate(spotlight, "kioskScanTitle")}
+              </p>
+              {/* The whole visit in three steps, so the first one is not mistaken
               for all of it: scan here, choose on the phone, collect from the
               printer. The first is the one happening at this screen. */}
-          <ol className="kiosk-steps" aria-label="인쇄하는 방법">
-            <li className="kiosk-step is-current">
-              <span className="kiosk-step__number" aria-hidden="true">
-                01
-              </span>
-              <div>
-                <strong>
-                  {locale === "ko" ? "QR 코드 비추기" : translate(locale, "homePrintStepScan")}
-                </strong>
-                <small>
-                  {locale === "ko"
-                    ? "휴대전화에 뜨는 링크를 누르세요"
-                    : translate(locale, "homePrintStepScanBody")}
-                  <span lang="en"> · Tap the link on your phone</span>
-                </small>
-              </div>
-            </li>
-            <li className="kiosk-step">
-              <span className="kiosk-step__number" aria-hidden="true">
-                02
-              </span>
-              <div>
-                <strong>
-                  {locale === "ko"
-                    ? "휴대전화에서 파일 고르기"
-                    : translate(locale, "homePrintStepPick")}
-                </strong>
-                {maxFiles ? (
-                  <small>
-                    {locale === "ko"
-                      ? `사진과 PDF, 한 번에 최대 ${maxFiles}개`
-                      : translate(locale, "homePrintStepPickBody")}
-                    <span lang="en"> · Choose up to {maxFiles} files</span>
-                  </small>
-                ) : (
-                  <small>
-                    {locale === "ko"
-                      ? "사진이나 PDF를 고르고 미리보기를 확인하세요"
-                      : translate(locale, "homePrintStepPickBody")}
-                    <span lang="en"> · Pick a photo or PDF</span>
-                  </small>
-                )}
-              </div>
-            </li>
-            <li className="kiosk-step">
-              <span className="kiosk-step__number" aria-hidden="true">
-                03
-              </span>
-              <div>
-                <strong>
-                  {locale === "ko"
-                    ? "프린터에서 종이 받기"
-                    : translate(locale, "homePrintStepCollect")}
-                </strong>
-                <small>
-                  {locale === "ko"
-                    ? "고른 파일이 바로 인쇄돼요"
-                    : translate(locale, "homePrintStepCollectBody")}
-                  <span lang="en"> · Collect your pages</span>
-                </small>
-              </div>
-            </li>
-          </ol>
+              <ol className="kiosk-steps" aria-label="인쇄하는 방법">
+                <li className="kiosk-step is-current">
+                  <span className="kiosk-step__number" aria-hidden="true">
+                    01
+                  </span>
+                  <div>
+                    <strong>
+                      {locale === "ko" ? "QR 코드 비추기" : translate(locale, "homePrintStepScan")}
+                    </strong>
+                    <small>
+                      {locale === "ko"
+                        ? "휴대전화에 뜨는 링크를 누르세요"
+                        : translate(locale, "homePrintStepScanBody")}
+                      <span lang="en"> · Tap the link on your phone</span>
+                    </small>
+                  </div>
+                </li>
+                <li className="kiosk-step">
+                  <span className="kiosk-step__number" aria-hidden="true">
+                    02
+                  </span>
+                  <div>
+                    <strong>
+                      {locale === "ko"
+                        ? "휴대전화에서 파일 고르기"
+                        : translate(locale, "homePrintStepPick")}
+                    </strong>
+                    {maxFiles ? (
+                      <small>
+                        {locale === "ko"
+                          ? `사진과 PDF, 한 번에 최대 ${maxFiles}개`
+                          : translate(locale, "homePrintStepPickBody")}
+                        <span lang="en"> · Choose up to {maxFiles} files</span>
+                      </small>
+                    ) : (
+                      <small>
+                        {locale === "ko"
+                          ? "사진이나 PDF를 고르고 미리보기를 확인하세요"
+                          : translate(locale, "homePrintStepPickBody")}
+                        <span lang="en"> · Pick a photo or PDF</span>
+                      </small>
+                    )}
+                  </div>
+                </li>
+                <li className="kiosk-step">
+                  <span className="kiosk-step__number" aria-hidden="true">
+                    03
+                  </span>
+                  <div>
+                    <strong>
+                      {locale === "ko"
+                        ? "프린터에서 종이 받기"
+                        : translate(locale, "homePrintStepCollect")}
+                    </strong>
+                    <small>
+                      {locale === "ko"
+                        ? "고른 파일이 바로 인쇄돼요"
+                        : translate(locale, "homePrintStepCollectBody")}
+                      <span lang="en"> · Collect your pages</span>
+                    </small>
+                  </div>
+                </li>
+              </ol>
+            </>
+          )}
         </section>
 
         <section
           className="kiosk-qr paper-fold"
-          aria-label={translate(locale, "kioskScanTitle")}
+          aria-label={qrLabel}
           // The QR URL carries the one-time upload token and key fingerprint.
           // End-to-end tests need to read it, but a Production kiosk must not
           // publish it as page text where a DOM snapshot or an extension could
           // pick it up; the QR image alone is enough there.
           data-session-url={process.env.NODE_ENV === "production" ? undefined : session?.qrUrl}
         >
-          <p className="kiosk-qr__instruction">
-            <Beacon size="sm" />
-            <span>
-              <strong>
-                {locale === "ko"
-                  ? "QR 코드를 카메라로 비추세요"
-                  : translate(locale, "kioskScanTitle")}
-              </strong>
-              <small>사진은 찍지 않아도 돼요 · No need to take a photo</small>
-            </span>
-          </p>
-          <div className="kiosk-qr__stage">
-            <div className="kiosk-qr__frame">
-              {session ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={session.qrImage} alt={translate(locale, "kioskScanTitle")} />
-              ) : (
-                <div className="kiosk-qr__loading" aria-busy="true" />
+          {receive && (receiving || failed) ? (
+            <>
+              {!failed && <p role="status">{receive.text("dropSenderPreparing")}</p>}
+              {receiving && <p className="kiosk-countdown">{formatTime(remaining)}</p>}
+              <button
+                type="button"
+                className="pc-button pc-button--secondary"
+                onClick={receive.reset}
+              >
+                {failed
+                  ? receive.text("dropTryAgain")
+                  : locale === "ko"
+                    ? "연결 끊고 새 QR 코드 만들기"
+                    : receive.text("dropReceiveAnother")}
+              </button>
+              {failed && (
+                <a className="pc-button pc-button--secondary" href="/receive">
+                  {translate(locale, "homeReceiveCta")}
+                </a>
               )}
-            </div>
-          </div>
-          {/* Time is shown as a bar that empties as well as a number, so a
+            </>
+          ) : (
+            <>
+              <p className="kiosk-qr__instruction">
+                <Beacon size="sm" />
+                <span>
+                  <strong>
+                    {receive
+                      ? scanLabel
+                      : locale === "ko"
+                        ? "QR 코드를 카메라로 비추세요"
+                        : translate(locale, "kioskScanTitle")}
+                  </strong>
+                  <small>
+                    {receive
+                      ? locale === "ko"
+                        ? "파일이 도착할 때까지 이 화면을 열어 두세요"
+                        : receive.text("dropSendingHint")
+                      : "사진은 찍지 않아도 돼요 · No need to take a photo"}
+                  </small>
+                </span>
+              </p>
+              <div className="kiosk-qr__stage">
+                <div className="kiosk-qr__frame">
+                  {session ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={session.qrImage} alt={qrLabel} />
+                  ) : (
+                    <div className="kiosk-qr__loading" aria-busy="true" />
+                  )}
+                </div>
+              </div>
+              {/* Time is shown as a bar that empties as well as a number, so a
               visitor can tell at a glance whether to hurry, and so nobody is
               surprised when the code changes under their camera. */}
-          <div className="kiosk-qr__timer">
-            <span
-              className="kiosk-qr__timer-bar"
-              aria-hidden="true"
-              style={{ "--kiosk-qr-progress": qrProgress } as CSSProperties}
-            />
-            <span className="kiosk-countdown">
-              새 QR 코드로 바뀌기까지 <b>{formatTime(remaining)}</b>
-            </span>
-          </div>
+              <div className="kiosk-qr__timer">
+                <span
+                  className="kiosk-qr__timer-bar"
+                  aria-hidden="true"
+                  style={{ "--kiosk-qr-progress": qrProgress } as CSSProperties}
+                />
+                <span className="kiosk-countdown">
+                  {receive && locale !== "ko" ? "QR" : "새 QR 코드로 바뀌기까지"}{" "}
+                  <b>{formatTime(remaining)}</b>
+                </span>
+              </div>
+            </>
+          )}
         </section>
       </div>
 
       <footer className="kiosk-footer">
-        <p>
-          <LockKeyhole aria-hidden="true" />
-          <span>
-            {locale === "ko" ? (
-              <>
-                인쇄가 끝나면 <strong>보낸 파일은 바로 삭제</strong>
-              </>
-            ) : (
-              translate(locale, "privacySummary")
-            )}
-          </span>
-        </p>
-        <p>
-          <UserX aria-hidden="true" />
-          <span>
-            {locale === "ko" ? (
-              <>
-                <strong>가입 없이</strong> 바로 인쇄
-              </>
-            ) : (
-              translate(locale, "homeNoAccount")
-            )}
-          </span>
-        </p>
-        <p>
-          <FileCheck2 aria-hidden="true" />
-          <span>
-            <strong>PDF · JPG/JPEG · HEIC 등 사진</strong>
-          </span>
-        </p>
+        {receive ? (
+          <>
+            <p>
+              <LockKeyhole aria-hidden="true" />
+              <span>
+                {locale === "ko"
+                  ? "파일은 보내는 기기에서 암호화돼요. 아는 사람이 보낸 파일만 저장하세요."
+                  : receive.text("homeNoAccount")}
+              </span>
+            </p>
+            <Link href="/kiosk">
+              <Printer aria-hidden="true" />{" "}
+              {locale === "ko" ? "인쇄용 QR 코드 보기" : "Printer QR"}
+            </Link>
+          </>
+        ) : (
+          <>
+            {" "}
+            <p>
+              <LockKeyhole aria-hidden="true" />
+              <span>
+                {locale === "ko" ? (
+                  <>
+                    인쇄가 끝나면 <strong>보낸 파일은 바로 삭제</strong>
+                  </>
+                ) : (
+                  translate(locale, "privacySummary")
+                )}
+              </span>
+            </p>
+            <p>
+              <UserX aria-hidden="true" />
+              <span>
+                {locale === "ko" ? (
+                  <>
+                    <strong>가입 없이</strong> 바로 인쇄
+                  </>
+                ) : (
+                  translate(locale, "homeNoAccount")
+                )}
+              </span>
+            </p>
+            <p>
+              <FileCheck2 aria-hidden="true" />
+              <span>
+                <strong>PDF · JPG/JPEG · HEIC 등 사진</strong>
+              </span>
+            </p>
+          </>
+        )}
         <p className="kiosk-languages">
           <Languages aria-hidden="true" />
           <span>

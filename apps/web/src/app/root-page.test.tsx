@@ -3,14 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const { redirect } = vi.hoisted(() => ({ redirect: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ redirect }));
-vi.mock("@/components/kiosk/batch-kiosk-simulator", () => ({
-  BatchKioskSimulator: () => null,
+vi.mock("@/components/kiosk/home-kiosk", () => ({
+  HomeKiosk: () => null,
 }));
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(new Headers({ "accept-language": "ko-KR,ko;q=0.9" })),
 }));
 
-import { BatchKioskSimulator } from "@/components/kiosk/batch-kiosk-simulator";
+import { HomeKiosk } from "@/components/kiosk/home-kiosk";
 import RootPage from "./page";
 
 describe("root page", () => {
@@ -28,11 +28,12 @@ describe("root page", () => {
     });
 
     expect(redirect).not.toHaveBeenCalled();
-    expect(kiosk.type).toBe(BatchKioskSimulator);
+    expect(kiosk.type).toBe(HomeKiosk);
     expect(kiosk.props).toEqual({
       automaticPrinting: true,
       sound: false,
-      services: true,
+      forcePrint: true,
+      phoneHint: false,
       initialLocale: "ko",
     });
   });

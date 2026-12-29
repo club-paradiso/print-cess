@@ -149,7 +149,7 @@ line of text after it, no FAQ and no accordions.
 
 ## Kiosk display
 
-**Current entry structure (2026-12-29)** All devices open the shared kiosk at `/` or `/?view=kiosk`. The QR scanner and file tools remain available at `/print`. The `/promo` site is retired. Old `/start` bookmarks open `/print`. Diagnostics are in the QR scanner help dialog. The paragraphs below describe the earlier rollout.
+**Current entry structure (2026-12-30)** At `/` and `/?view=kiosk`, the shared layout shows a print QR on PCs and a single-use file invitation on phones. The person sending files scans the receiving phone’s code. A successful scan reserves that invitation for one sender. Invitations rotate after five minutes and a paired sender has ten minutes to choose files. The receiver opens the existing file list automatically and selects Save. The invitation uses the existing signalling room budget. Use `/kiosk` or `/?kiosk=1` to print on any device. The QR scanner and file tools remain available at `/print`. The `/promo` site is retired. Old `/start` bookmarks open `/print`. Diagnostics are in the QR scanner help dialog. The paragraphs below describe the earlier rollout.
 
 Since 2026-10-26 the root URL `/` is the visitor's home described in the sections above, and the
 former `/start` address redirects there (307, so it can be undone; the query string and any
