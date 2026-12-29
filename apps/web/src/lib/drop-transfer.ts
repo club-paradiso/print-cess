@@ -168,7 +168,7 @@ export async function sendDrop(
      * invalid. The upload continues behind it, so the other phone can scan and
      * wait instead of watching this one's progress bar.
      */
-    onDropCreated?: (created: SendResult) => void;
+    onDropCreated?: (created: SendResult) => void | Promise<void>;
   } = {},
 ): Promise<SendResult> {
   const code = generateDropCode();
@@ -194,7 +194,7 @@ export async function sendDrop(
     ownerToken,
     expiresAt: created.expiresAt,
   };
-  options.onDropCreated?.(result);
+  await options.onDropCreated?.(result);
 
   const progress: DropProgress = {
     transferredBytes: 0,
