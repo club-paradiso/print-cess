@@ -133,17 +133,11 @@ test("shows the two-minute QR renewal window", async ({ page }) => {
   );
 });
 
-test("@viewport phones get print tools and PCs keep the kiosk", async ({ page }, testInfo) => {
+test("@viewport phones and PCs show the same kiosk at /", async ({ page }) => {
   await page.goto("/");
-
-  if (testInfo.project.name === "chromium") {
-    await expect(page.locator(".kiosk-qr")).toBeVisible();
-    await expect(page).toHaveURL(/\/$/u);
-  } else {
-    await expect(page).toHaveURL(/\/print$/u);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator(".kiosk-qr, video[src]")).toHaveCount(0);
-  }
+  await expect(page.locator(".kiosk-qr img")).toBeVisible();
+  await expect(page.locator(".kiosk-services")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/u);
 });
 
 test("on a narrow station the QR code precedes the later steps", async ({ page }) => {
