@@ -184,3 +184,43 @@ test("a phone shows a single-use invitation and receives the original file witho
     await sender.context.close();
   }
 });
+
+test("idle phone invitations release the screen and only renew on request", async ({ browser }) => {
+  const { context, page } = await phonePage(browser, "iPhone");
+  try {
+    let rooms = 0;
+    page.on("request", (request) => {
+      if (request.method() === "POST" && new URL(request.url()).pathname === "/api/bulk/rooms")
+        rooms++;
+    });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "wakeLock", {
+        value: {
+          request: async () => {
+            document.body.dataset.awake = "yes";
+            return {
+              release: async () => {
+                document.body.dataset.awake = "no";
+              },
+            };
+          },
+        },
+      });
+    });
+    await page.goto("/");
+    const qr = page.locator(".kiosk-qr img");
+    await expect(qr).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-awake", "yes");
+    await page.clock.setFixedTime(new Date((await page.evaluate(() => Date.now())) + 360_000));
+    const renew = page.getByRole("button", { name: "Create a new QR code" });
+    await expect(renew).toBeVisible({ timeout: 15000 });
+    await expect(qr).toHaveCount(0);
+    await expect(page.locator("body")).toHaveAttribute("data-awake", "no");
+    expect(rooms).toBe(1);
+    await renew.click();
+    await expect(qr).toBeVisible();
+    expect(rooms).toBe(2);
+  } finally {
+    await context.close();
+  }
+});

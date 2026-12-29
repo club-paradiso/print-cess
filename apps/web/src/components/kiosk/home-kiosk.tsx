@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { isPhoneAgent } from "@/lib/phone-entry";
 import QRCode from "qrcode";
 import type { SupportedLocale } from "@print-cess/i18n";
+import { holdScreenAwake } from "@/lib/drop-progress";
 import { buildDropLink } from "@/lib/drop-link";
 import { hostPhoneInvite, INVITE_SECONDS, PICK_SECONDS } from "@/lib/phone-invite";
 import { QR_COLORS } from "@/lib/qr-style";
@@ -50,7 +51,7 @@ export function HomeKiosk(props: {
 }
 
 type InviteState =
-  | { kind: "preparing" | "error" }
+  | { kind: "preparing" | "error" | "expired" }
   | { kind: "waiting"; qrUrl: string; qrImage: string }
   | { kind: "connected" };
 
@@ -59,6 +60,22 @@ function PhoneHome({ initialLocale }: { initialLocale: SupportedLocale }) {
   const [generation, setGeneration] = useState(0);
   const [state, setState] = useState<InviteState>({ kind: "preparing" });
   const [remaining, setRemaining] = useState(INVITE_SECONDS);
+  const active = state.kind === "waiting" || state.kind === "connected";
+  useEffect(() => {
+    if (!active) return;
+    // Browsers release the screen lock when the page goes into the background.
+    let lock: ReturnType<typeof holdScreenAwake> | undefined;
+    const update = () => {
+      void lock?.then((release) => release());
+      lock = document.hidden ? undefined : holdScreenAwake();
+    };
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      document.removeEventListener("visibilitychange", update);
+      void lock?.then((release) => release());
+    };
+  }, [active]);
   const reset = () => {
     setState({ kind: "preparing" });
     setGeneration((n) => n + 1);
@@ -91,10 +108,11 @@ function PhoneHome({ initialLocale }: { initialLocale: SupportedLocale }) {
           setState({ kind: "connected" });
         },
       )
+        .finally(() => clearInterval(timer))
         .then((code) => {
           if (signal.aborted) return;
           if (code) window.location.replace(buildDropLink(window.location.origin, code));
-          else reset();
+          else setState({ kind: "expired" });
         })
         .catch(() => {
           if (!signal.aborted) setState({ kind: "error" });

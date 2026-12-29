@@ -132,7 +132,7 @@ export function KioskWaitingScreen({
   /** How many files one visit may print; omitted for the one-file kiosk. */
   maxFiles?: number;
   receive?: {
-    kind: "preparing" | "waiting" | "connected" | "error";
+    kind: "preparing" | "waiting" | "connected" | "error" | "expired";
     reset: () => void;
     text: (key: string) => string;
   };
@@ -156,7 +156,8 @@ export function KioskWaitingScreen({
 
   const spotlight = SPOTLIGHT_LOCALES[spotlightIndex] ?? "zh-CN";
   const receiving = receive?.kind === "connected";
-  const failed = receive?.kind === "error";
+  const expired = receive?.kind === "expired";
+  const failed = receive?.kind === "error" || expired;
   const receiverTitle =
     locale === "ko"
       ? "이 휴대전화로 파일 받기"
@@ -220,6 +221,12 @@ export function KioskWaitingScreen({
               <h1 id="kiosk-title" className="kiosk-title kiosk-title--translated">
                 {receiving ? (
                   receive.text("dropConnected")
+                ) : expired ? (
+                  locale === "ko" ? (
+                    "연결 시간이 끝났어요"
+                  ) : (
+                    "Invitation expired"
+                  )
                 ) : failed ? (
                   receive.text("dropNetworkError")
                 ) : locale === "ko" ? (
@@ -385,11 +392,15 @@ export function KioskWaitingScreen({
                 className="pc-button pc-button--secondary"
                 onClick={receive.reset}
               >
-                {failed
-                  ? receive.text("dropTryAgain")
-                  : locale === "ko"
-                    ? "연결 끊고 새 QR 코드 만들기"
-                    : receive.text("dropReceiveAnother")}
+                {expired
+                  ? locale === "ko"
+                    ? "새 QR 코드 만들기"
+                    : "Create a new QR code"
+                  : failed
+                    ? receive.text("dropTryAgain")
+                    : locale === "ko"
+                      ? "연결 끊고 새 QR 코드 만들기"
+                      : receive.text("dropReceiveAnother")}
               </button>
               {failed && (
                 <a className="pc-button pc-button--secondary" href="/receive">
@@ -438,7 +449,11 @@ export function KioskWaitingScreen({
                   style={{ "--kiosk-qr-progress": qrProgress } as CSSProperties}
                 />
                 <span className="kiosk-countdown">
-                  {receive && locale !== "ko" ? "QR" : "새 QR 코드로 바뀌기까지"}{" "}
+                  {receive
+                    ? locale === "ko"
+                      ? "QR 코드 남은 시간"
+                      : "QR"
+                    : "새 QR 코드로 바뀌기까지"}{" "}
                   <b>{formatTime(remaining)}</b>
                 </span>
               </div>

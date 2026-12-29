@@ -88,6 +88,7 @@ async function waitForAnswer(
   let failures = 0;
   while (Date.now() < until) {
     await sleep(1600, signal);
+    if (Date.now() >= until) return null;
     if (document.hidden && generation === 1) continue;
     try {
       const state = await pollBulkAnswer(keys.roomId, owner, signal);
