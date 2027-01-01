@@ -13,6 +13,14 @@ describe("print QR validation", () => {
     expect(parsePrintSessionQr(VALID, ORIGIN)).toBe(`/s/${SESSION_ID}${FRAGMENT}`);
   });
 
+  it("recognizes only complete same-origin phone invitations", () => {
+    const path = "/send/to#i=23456789ABCD";
+    expect(parsePrintSessionQr(ORIGIN + path, ORIGIN)).toBe(path);
+    expect(parsePrintSessionQr(ORIGIN + path + "&extra=1", ORIGIN)).toBeNull();
+    expect(
+      parsePrintSessionQr("https://other.example" + path, ORIGIN, ["https://other.example"]),
+    ).toBeNull();
+  });
   it("keeps the capability flags the screen declared", () => {
     const withFlags = `${VALID}&hwpx=1&bundle=1`;
     expect(parsePrintSessionQr(withFlags, ORIGIN)).toBe(
