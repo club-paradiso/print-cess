@@ -96,13 +96,7 @@ p {
   }
 }
 
-/* --- Consolidated print guide --------------------------------------------- */
-
-.print-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-}
+/* QR scanner */
 .print-policies {
   display: flex;
   flex-wrap: wrap;

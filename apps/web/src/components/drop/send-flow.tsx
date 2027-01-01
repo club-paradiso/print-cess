@@ -61,6 +61,7 @@ import {
   type PreparedSelection,
   type SendResult,
 } from "@/lib/drop-transfer";
+import { handOffDrop, type PhoneLink } from "@/lib/phone-invite";
 import { QR_COLORS } from "@/lib/qr-style";
 
 import {
@@ -81,11 +82,13 @@ type Stage = "pick" | "sending" | "ready" | "error";
 const PICKUP_POLL_MS = 5000;
 
 export function SendFlow({
+  phoneLink,
   initialLocale,
   carriedLocale,
   initialFiles,
   back,
 }: {
+  phoneLink?: PhoneLink;
   initialLocale?: SupportedLocale;
   /** The language picked on the screen that handed over to this one. */
   carriedLocale?: SupportedLocale;
@@ -192,7 +195,7 @@ export function SendFlow({
   }, []);
 
   const start = useCallback(async () => {
-    if (!selection) return;
+    if (!selection || abort.current) return;
     const controller = new AbortController();
     abort.current = controller;
     setStage("sending");
@@ -215,9 +218,13 @@ export function SendFlow({
         // The code appears as soon as the service holds the record, not when
         // the last byte lands. The other phone can scan and wait through a
         // gigabyte instead of watching this one's progress bar first.
-        onDropCreated: (record) => {
+        onDropCreated: async (record) => {
           created.current = record;
-          void showCode(record);
+          if (phoneLink) {
+            await handOffDrop(phoneLink, record.code, controller.signal);
+            setResult(record);
+            setStage("ready");
+          } else void showCode(record);
         },
         onProgress: (next) => {
           setProgress(next);
@@ -242,7 +249,7 @@ export function SendFlow({
       releaseWakeLock();
       abort.current = null;
     }
-  }, [selection, showCode]);
+  }, [selection, showCode, phoneLink]);
 
   const stop = useCallback(() => {
     abort.current?.abort();
@@ -299,6 +306,10 @@ export function SendFlow({
   }, [result]);
 
   const restart = useCallback(() => {
+    if (phoneLink) {
+      window.location.replace("/send");
+      return;
+    }
     clearSelection();
     setResult(undefined);
     setQrImage("");
@@ -307,7 +318,7 @@ export function SendFlow({
     setSealed(false);
     setDeleted(false);
     setStage("pick");
-  }, [clearSelection]);
+  }, [clearSelection, phoneLink]);
 
   const dragHandlers = {
     onDragOver: (event: DragEvent) => {
@@ -345,6 +356,12 @@ export function SendFlow({
           {...dragHandlers}
         >
           <h1>{text("dropPickFiles")}</h1>
+          {phoneLink && (
+            <p className="drop-status" role="status">
+              <CheckCircle2 aria-hidden="true" />
+              {text("dropReceiverOpened")}
+            </p>
+          )}
           <p>{text("dropPickHint")}</p>
           <input
             ref={photoInput}
@@ -415,7 +432,7 @@ export function SendFlow({
           <p className="drop-privacy">
             <LockKeyhole aria-hidden="true" /> {text("dropPrivacyNote")}
           </p>
-          {back ? null : (
+          {back || phoneLink ? null : (
             <a
               className="drop-link drop-switch bulk-entry"
               href="/bulk/send"
@@ -424,7 +441,7 @@ export function SendFlow({
               <Files aria-hidden="true" /> {bulkCopy(locale).bulkEntry}
             </a>
           )}
-          {back ? (
+          {phoneLink ? null : back ? (
             <TertiaryButton className="drop-back" onClick={back.onBack}>
               <ArrowLeft aria-hidden="true" /> {back.label}
             </TertiaryButton>
@@ -465,7 +482,15 @@ export function SendFlow({
             // only — exactly as the kiosk exposes its session URL.
             data-transfer-code={process.env.NODE_ENV === "production" ? undefined : result.code}
           >
-            <h1>{text(sealed ? "dropReady" : "dropReadyEarly")}</h1>
+            <h1>
+              {phoneLink
+                ? sealed
+                  ? locale === "ko"
+                    ? "상대방이 파일을 저장할 수 있어요"
+                    : text("dropReady")
+                  : text("dropSending")
+                : text(sealed ? "dropReady" : "dropReadyEarly")}
+            </h1>
             {/* What the other side has done, first: it is the one thing the
                 sender keeps glancing back at. Once they have the files, the
                 next thing to do sits right under it. */}
@@ -491,44 +516,48 @@ export function SendFlow({
                 <p>{text("dropStillSending")}</p>
               </div>
             ) : null}
-            {/* The two ways to hand the files over (the code to scan, the link
+            {!phoneLink && (
+              <>
+                {/* The two ways to hand the files over (the code to scan, the link
                 to send) sit on one card, so they read as one choice. */}
-            <div className="drop-handoff">
-              {qrImage ? (
-                <figure className="drop-qr">
-                  <div className="drop-qr__code">
-                    <ScanFrame />
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a data URL generated in the browser */}
-                    <img src={qrImage} alt={text("dropScanToReceive")} />
+                <div className="drop-handoff">
+                  {qrImage ? (
+                    <figure className="drop-qr">
+                      <div className="drop-qr__code">
+                        <ScanFrame />
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a data URL generated in the browser */}
+                        <img src={qrImage} alt={text("dropScanToReceive")} />
+                      </div>
+                      <figcaption>{text("dropScanToReceive")}</figcaption>
+                    </figure>
+                  ) : null}
+                  <div className="drop-link-actions">
+                    {canShare ? (
+                      <SecondaryButton onClick={() => void share()}>
+                        <Share2 aria-hidden="true" /> {text("dropShareLink")}
+                      </SecondaryButton>
+                    ) : null}
+                    <SecondaryButton onClick={() => void copyLink()}>
+                      {copied ? <CheckCircle2 aria-hidden="true" /> : <Copy aria-hidden="true" />}{" "}
+                      {copied ? text("dropCopied") : text("dropCopyLink")}
+                    </SecondaryButton>
                   </div>
-                  <figcaption>{text("dropScanToReceive")}</figcaption>
-                </figure>
-              ) : null}
-              <div className="drop-link-actions">
-                {canShare ? (
-                  <SecondaryButton onClick={() => void share()}>
-                    <Share2 aria-hidden="true" /> {text("dropShareLink")}
-                  </SecondaryButton>
-                ) : null}
-                <SecondaryButton onClick={() => void copyLink()}>
-                  {copied ? <CheckCircle2 aria-hidden="true" /> : <Copy aria-hidden="true" />}{" "}
-                  {copied ? text("dropCopied") : text("dropCopyLink")}
-                </SecondaryButton>
-              </div>
-            </div>
-            {/* QR and shared-link hand-offs keep the transfer code in the URL
+                </div>
+                {/* QR and shared-link hand-offs keep the transfer code in the URL
                 fragment. The optional nearby-phone flow below escrows it for
                 three minutes so the sender can leave after upload. */}
-            {/* The number-and-shape hand-off is the fallback for a phone that
+                {/* The number-and-shape hand-off is the fallback for a phone that
                 cannot scan, so it waits behind one line instead of filling the
                 screen under the code most people will simply scan. */}
-            {sealed ? (
-              <details className="drop-more-ways">
-                <summary>{flowCopy.moreWays}</summary>
-                <PairingHandover transferCode={result.code} sealed={sealed} text={text} />
-              </details>
-            ) : (
-              <PairingHandover transferCode={result.code} sealed={sealed} text={text} />
+                {sealed ? (
+                  <details className="drop-more-ways">
+                    <summary>{flowCopy.moreWays}</summary>
+                    <PairingHandover transferCode={result.code} sealed={sealed} text={text} />
+                  </details>
+                ) : (
+                  <PairingHandover transferCode={result.code} sealed={sealed} text={text} />
+                )}
+              </>
             )}
             <DestructiveButton className="drop-erase" onClick={() => void erase()}>
               <Trash2 aria-hidden="true" /> {text("dropDeleteNow")}
@@ -543,7 +572,16 @@ export function SendFlow({
             <TriangleAlert size={34} aria-hidden="true" />
           </StatusIcon>
           <h1>{text(errorKey)}</h1>
-          <PrimaryButton onClick={restart}>{text("dropClearSelection")}</PrimaryButton>
+          {phoneLink && (
+            <p>
+              {locale === "ko"
+                ? "받는 휴대전화에서 새 QR 코드를 열고 다시 스캔하세요."
+                : "Scan a new QR code on the receiving phone."}
+            </p>
+          )}
+          <PrimaryButton onClick={restart}>
+            {text(phoneLink ? "dropSendAnother" : "dropClearSelection")}
+          </PrimaryButton>
         </section>
       ) : null}
     </DropShell>

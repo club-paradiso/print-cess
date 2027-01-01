@@ -1,9 +1,7 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { isPhoneAgent } from "@/lib/phone-entry";
 
-import { BatchKioskSimulator } from "@/components/kiosk/batch-kiosk-simulator";
-import { PhoneFallbackRedirect } from "@/components/kiosk/phone-fallback-redirect";
-import { hasKioskPin } from "@/lib/phone-at-kiosk";
+import { HomeKiosk } from "@/components/kiosk/home-kiosk";
 import { isBrowserKioskEnabled } from "@/server/demo";
 import { requestKioskLocale } from "@/lib/request-locale";
 
@@ -11,26 +9,25 @@ export default async function RootPage({
   searchParams,
 }: {
   searchParams: Promise<{
+    kiosk?: string | string[];
     printing?: string | string[];
     sound?: string | string[];
-    kiosk?: string | string[];
-    view?: string | string[];
   }>;
 }) {
-  if (process.env.NODE_ENV === "production" && !isBrowserKioskEnabled()) redirect("/print");
-  const { printing, sound, kiosk, view } = await searchParams;
+  const printEnabled = process.env.NODE_ENV !== "production" || isBrowserKioskEnabled();
+  const { printing, sound, kiosk } = await searchParams;
   const locale = await requestKioskLocale();
-  const requestHeaders = await headers();
-  const pinned = kiosk === "1" || (kiosk !== "0" && hasKioskPin(requestHeaders.get("cookie")));
-  const publicView = Array.isArray(view) ? view.includes("kiosk") : view === "kiosk";
-  const screen = (
-    <BatchKioskSimulator
+  const request = await headers();
+  return (
+    <HomeKiosk
+      printEnabled={printEnabled}
+      phoneHint={
+        isPhoneAgent(request.get("user-agent") ?? "") || request.get("sec-ch-ua-mobile") === "?1"
+      }
       automaticPrinting={printing === "auto"}
       sound={sound !== "off"}
-      services
+      forcePrint={kiosk === "1" || printing === "auto"}
       initialLocale={locale}
     />
   );
-  if (pinned && !publicView) return screen;
-  return <PhoneFallbackRedirect>{screen}</PhoneFallbackRedirect>;
 }

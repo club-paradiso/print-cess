@@ -63,10 +63,10 @@ export function LegalShell({
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link href="/print" className={styles.brand} aria-label="Print-cess 처음으로">
+          <Link href="/" className={styles.brand} aria-label="Print-cess 처음으로">
             <Wordmark compact />
           </Link>
-          <Link className={styles.back} href={current === "/legal" ? "/print" : "/legal"}>
+          <Link className={styles.back} href={current === "/legal" ? "/" : "/legal"}>
             <ArrowLeft aria-hidden="true" size={18} />
             {current === "/legal" ? "처음으로" : "법적 고지 목록"}
           </Link>
