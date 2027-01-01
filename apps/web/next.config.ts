@@ -30,7 +30,7 @@ const config: NextConfig = {
     "@print-cess/ui",
   ],
   async redirects() {
-    return [{ source: "/start", destination: "/print", permanent: false }];
+    return ["/print", "/start"].map((source) => ({ source, destination: "/", permanent: false }));
   },
   async rewrites() {
     return { beforeFiles: blobRelayRewrites(), afterFiles: [], fallback: [] };

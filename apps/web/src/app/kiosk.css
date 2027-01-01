@@ -347,6 +347,14 @@
   color: var(--pc-text-secondary);
   font-size: clamp(14px, min(1.05vw, 1.9vh), 19px);
 }
+.kiosk-footer > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--pc-text-primary);
+  text-underline-offset: 3px;
+}
 .kiosk-footer p {
   display: inline-flex;
   align-items: center;
@@ -978,8 +986,8 @@
   .kiosk-services small {
     font-size: 12px;
   }
-  /* From the phone's "이용 화면" link, bring the code into view before
-     the instructions for the later steps. Keep the controls in DOM order. */
+  /* Keep the QR code above the rotating translations so wrapping text
+     never shifts the scan target on phones. */
   .kiosk-layout {
     gap: 0;
   }
@@ -990,6 +998,8 @@
     font-size: clamp(15px, 4.3vw, 20px);
   }
   .kiosk-spotlight {
+    order: 1;
+    margin-top: 16px;
     font-size: 16px;
   }
   .kiosk-qr {
@@ -1015,6 +1025,9 @@
   }
   .kiosk-qr {
     padding: 16px;
+  }
+  .kiosk-qr__stage {
+    grid-row: 1;
   }
   .kiosk-qr__frame {
     width: 100%;

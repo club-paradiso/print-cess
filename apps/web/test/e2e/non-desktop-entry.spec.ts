@@ -5,7 +5,7 @@ const ANDROID_TABLET =
 const IPAD_DESKTOP_MODE =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
-test("Android tablet opening / goes straight to /print", async ({ browser }) => {
+test("Android tablet opening / shows the kiosk", async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: ANDROID_TABLET,
     viewport: { width: 800, height: 1280 },
@@ -15,13 +15,14 @@ test("Android tablet opening / goes straight to /print", async ({ browser }) => 
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page).toHaveURL(/\/print$/u);
+    await expect(page).toHaveURL(/\/$/u);
+    await expect(page.locator(".kiosk-qr img")).toBeVisible();
   } finally {
     await context.close();
   }
 });
 
-test("desktop-mode iPad checks touch even for the public kiosk link", async ({ browser }) => {
+test("desktop-mode iPad keeps the kiosk on the public kiosk link", async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: IPAD_DESKTOP_MODE,
     viewport: { width: 1024, height: 1366 },
@@ -38,10 +39,11 @@ test("desktop-mode iPad checks touch even for the public kiosk link", async ({ b
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page).toHaveURL(/\/print$/u);
+    await expect(page).toHaveURL(/\/$/u);
+    await expect(page.locator(".kiosk-qr img")).toBeVisible();
     await page.goto("/?view=kiosk");
-    await expect(page).toHaveURL(/\/print$/u);
-    await expect(page.locator(".kiosk-qr")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/\?view=kiosk$/u);
+    await expect(page.locator(".kiosk-qr img")).toBeVisible();
   } finally {
     await context.close();
   }
