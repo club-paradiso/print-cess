@@ -17,7 +17,7 @@ export const THIRD_PARTY: readonly ThirdPartyComponent[] = [
   {
     name: "Next.js",
     packages: ["next"],
-    version: "16.5.1",
+    version: "16.5.3",
     license: "MIT",
     url: "https://github.com/vercel/next.js",
   },
@@ -31,21 +31,21 @@ export const THIRD_PARTY: readonly ThirdPartyComponent[] = [
   {
     name: "i18next",
     packages: ["i18next"],
-    version: "27.2.11",
+    version: "27.2.16",
     license: "MIT",
     url: "https://github.com/i18next/i18next",
   },
   {
     name: "react-i18next",
     packages: ["react-i18next"],
-    version: "18.0.3",
+    version: "18.0.4",
     license: "MIT",
     url: "https://github.com/i18next/react-i18next",
   },
   {
     name: "Lucide",
     packages: ["lucide-react"],
-    version: "1.89.0",
+    version: "1.96.0",
     license: "ISC",
     url: "https://github.com/lucide-icons/lucide",
   },
@@ -87,7 +87,7 @@ export const THIRD_PARTY: readonly ThirdPartyComponent[] = [
   {
     name: "Vercel Blob SDK",
     packages: ["@vercel/blob"],
-    version: "2.9.0",
+    version: "3.0.1",
     license: "Apache-2.0",
     url: "https://github.com/vercel/storage",
   },
@@ -108,7 +108,7 @@ export const THIRD_PARTY: readonly ThirdPartyComponent[] = [
   {
     name: "AWS SDK for JavaScript v3 (S3)",
     packages: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner"],
-    version: "3.1189.0",
+    version: "3.1197.0",
     license: "Apache-2.0",
     url: "https://github.com/aws/aws-sdk-js-v3",
   },
